@@ -1316,3 +1316,6 @@ html:not(.lenis) { scroll-behavior: smooth; }
   .gmap__map .mt-pin__tag img { width: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { .mt-pin__dot::after { animation: none; opacity: 0; } }
+
+/* floors hscroll: small category labels removed, heading and text in one column */
+.hs__txt { grid-template-columns: 1fr; gap: 10px; }
