@@ -1319,3 +1319,30 @@ html:not(.lenis) { scroll-behavior: smooth; }
 
 /* floors hscroll: small category labels removed, heading and text in one column */
 .hs__txt { grid-template-columns: 1fr; gap: 10px; }
+
+/* =============== picker v4: step 1 fills the panel, larger tower cards with facts, building summary at the foot =============== */
+.picker__facts, .picker__sum { display: none; margin: 0; }
+.picker__grid.is-step1 .picker__towers button { grid-template-columns: auto 1fr 40px; grid-template-areas: "no meta go" "facts facts facts"; align-items: center; gap: 4px 18px; padding: 20px 22px 18px; transition: background-color .3s, border-color .3s, box-shadow .3s, transform .3s var(--ease); }
+.picker__grid.is-step1 .picker__towers b { grid-area: no; font-size: clamp(44px, 3.6vw, 58px); line-height: .9; }
+.picker__grid.is-step1 .picker__towers span { grid-area: meta; font-size: 14px; color: var(--ink); }
+.picker__grid.is-step1 .picker__towers i { grid-area: go; width: 40px; height: 40px; }
+.picker__grid.is-step1 .picker__facts { grid-area: facts; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(22,22,22,.1); }
+.picker__facts dt { font: 500 10px/1.3 "Archivo", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.picker__facts dd { margin: 4px 0 0; font: 500 15px/1.2 "Archivo", sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.picker__grid.is-step1 .picker__towers button:hover, .picker__grid.is-step1 .picker__towers button.is-hot { background: #fff; border-color: rgba(22,22,22,.28); box-shadow: 0 10px 28px rgba(22,22,22,.08); transform: translateY(-2px); }
+.picker__grid.is-step1 .picker__towers button.is-hot i { background: var(--ink); color: #fff; border-color: var(--ink); }
+.picker__grid.is-step1 .picker__sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; padding: 18px 2px 0; border-top: 1px solid rgba(22,22,22,.1); }
+.picker__sum dd { margin: 0; font: 500 clamp(20px, 1.6vw, 26px)/1 "Archivo", sans-serif; font-stretch: 108%; letter-spacing: -.02em; color: var(--ink); }
+.picker__sum dt { margin-top: 6px; font-size: 12px; line-height: 1.3; color: var(--ink-soft); }
+@media (min-width: 1000px) {
+  .picker__grid.is-step1 .picker__body { display: none; }
+  .picker__grid.is-step1 .picker__towers { flex: 1; min-height: 0; grid-auto-rows: 1fr; gap: 10px; }
+  .picker__grid.is-step1 .picker__towers button { align-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .picker__grid.is-step1 .picker__towers button { transform: none !important; } }
+.picker__towers span strong { font-weight: 500; }
+.picker__grid.is-step1 .picker__towers span { color: var(--ink-soft); line-height: 1.35; }
+.picker__grid.is-step1 .picker__towers span strong { display: block; font-size: 16px; color: var(--ink); }
+.picker__grid.is-step1 .picker__facts { justify-self: stretch; }
+.picker__tip[hidden] { display: none; }
+.picker__grid.is-step1 .picker__towers span strong { white-space: nowrap; }

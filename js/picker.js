@@ -57,6 +57,7 @@
     if (hovered === t || state.tower) return;
     hovered = t;
     Object.keys(aGroups).forEach(function (k) { aGroups[k].classList.toggle('is-hover', k === t); });
+    document.querySelectorAll('[data-pick-tower]').forEach(function (b) { b.classList.toggle('is-hot', b.getAttribute('data-pick-tower') === t); });
     if (t) aHole.setAttribute('points', W.aerial.towers[t].outline);
     stage.classList.toggle('is-hovering', !!t);
     camera(t, 'hover');
@@ -100,8 +101,24 @@
   Object.keys(W.aerial.towers).forEach(function (t) {
     var list = units(t), fr = free(list), fl = list.map(function (d) { return d.pietro; });
     var meta = document.querySelector('[data-tower-meta="' + t + '"]');
-    if (meta && list.length) meta.textContent = fr.length + ' ' + plural(fr.length, 'lokal', 'lokale', 'lokali') + ' · piętra ' + Math.min.apply(null, fl) + '–' + Math.max.apply(null, fl);
+    if (meta && list.length) meta.innerHTML = '<strong>' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '</strong> piętra ' + Math.min.apply(null, fl) + '–' + Math.max.apply(null, fl);
+    var facts = document.querySelector('[data-tower-facts="' + t + '"]');
+    if (facts && list.length) {
+      var m2 = list.map(function (d) { return d.m2; }), rooms = list.map(function (d) { return d.pokoje; });
+      var rMin = Math.min.apply(null, rooms), rMax = Math.max.apply(null, rooms);
+      facts.innerHTML = '<div><dt>Metraże</dt><dd>' + Math.floor(Math.min.apply(null, m2)) + '–' + Math.ceil(Math.max.apply(null, m2)) + ' m²</dd></div>' +
+        '<div><dt>Pokoje</dt><dd>' + (rMin === rMax ? rMin : rMin + '–' + rMax) + '</dd></div>' +
+        (fr.length ? '<div><dt>Cena od</dt><dd' + (fr.some(function (d) { return d.cenaSzac; }) ? ' data-assumed' : '') + '>' + zl.format(minPrice(fr)) + ' zł</dd></div>' : '');
+    }
   });
+  /* whole-building summary at the foot of the panel */
+  var sum = document.querySelector('[data-picker-sum]');
+  if (sum && M.length) {
+    var allM2 = M.map(function (d) { return d.m2; });
+    sum.innerHTML = '<div><dd>' + M.length + '</dd><dt>apartamentów</dt></div>' +
+      '<div><dd>' + Math.floor(Math.min.apply(null, allM2)) + '–' + Math.ceil(Math.max.apply(null, allM2)) + '</dd><dt>m² powierzchni</dt></div>' +
+      '<div><dd>70%</dd><dt>przychodu z najmu</dt></div>';
+  }
 
   /* ---------------- step 2: close-up of one tower ---------------- */
   var vGroup = null;
