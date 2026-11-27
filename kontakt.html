@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kontakt | Biuro sprzedaży MY-TOWN Rzeszów</title>
+<meta name="description" content="Zapytaj o apartament inwestycyjny w MY-TOWN. Biuro sprzedaży: aleja Józefa Piłsudskiego 34, Rzeszów.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kontakt | Biuro sprzedaży MY-TOWN Rzeszów">
+<meta property="og:description" content="Zapytaj o apartament inwestycyjny w MY-TOWN. Biuro sprzedaży: aleja Józefa Piłsudskiego 34, Rzeszów.">
+<meta property="og:image" content="img/mytown-kladka.jpg?v=2611271545">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/mytown.css?v=2611271545">
+
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('mt-seen'))document.documentElement.classList.add('seen')}catch(e){}</script>
+</head>
+<body class="page-kontakt">
+<div class="loader" data-loader aria-hidden="true">
+  <img src="img/logo-mytown.png?v=2611271545" alt="" width="372" height="96">
+  <span class="loader__bar"><i></i></span>
+</div>
+<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2611271545" alt="" width="372" height="96"></div>
+
+<a class="skip" href="#start">Przejdź do treści</a>
+
+<header class="nav" data-nav>
+  <div class="nav__in">
+    <a class="nav__logo" href="index.html" aria-label="MY-TOWN, strona główna">
+      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2611271545" alt="MY-TOWN" width="372" height="96">
+      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2611271545" alt="" width="372" height="96" aria-hidden="true">
+    </a>
+    <nav class="nav__links" aria-label="Główna nawigacja">
+      <a href="inwestycja.html" data-nav-key="inwestycja">Inwestycja</a>
+      <a href="apartamenty.html" data-nav-key="apartamenty">Apartamenty</a>
+      <a href="budynek.html" data-nav-key="budynek">Budynek</a>
+      <a href="lokalizacja.html" data-nav-key="lokalizacja">Lokalizacja</a>
+      <a href="kontakt.html" data-nav-key="kontakt" aria-current="page">Kontakt</a>
+    </nav>
+    <a class="btn btn--line nav__cta" href="apartamenty.html">Wybierz apartament</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="sr-only">Menu</span><i></i><i></i>
+    </button>
+  </div>
+  <div class="menu" id="menu" data-menu hidden>
+    <a href="index.html" data-nav-key="index">Strona główna</a>
+    <a href="inwestycja.html" data-nav-key="inwestycja">Inwestycja</a>
+    <a href="apartamenty.html" data-nav-key="apartamenty">Apartamenty</a>
+    <a href="budynek.html" data-nav-key="budynek">Budynek</a>
+    <a href="lokalizacja.html" data-nav-key="lokalizacja">Lokalizacja</a>
+    <a href="kontakt.html" data-nav-key="kontakt" aria-current="page">Kontakt</a>
+    <p class="menu__addr">Aleja Józefa Piłsudskiego 34, Rzeszów</p>
+  </div>
+</header>
+
+<main id="start">
+<section class="contact contact--page dark" aria-labelledby="contact-h">
+    <div class="contact__bg" aria-hidden="true"><img src="img/mytown-kladka.jpg?v=2611271545" alt="" width="1800" height="1125" fetchpriority="high"></div>
+    <div class="wrap contact__grid">
+      <div>
+        <p class="eyebrow">Biuro sprzedaży</p>
+        <h1 id="contact-h" class="h2 split">Porozmawiajmy o&nbsp;Twoim apartamencie</h1>
+        <p class="lead reveal">Opiekun sprzedaży przedstawi dostępne lokale, ceny i warunki umowy dzierżawy z operatorem hotelowym. Spotkamy się w biurze lub online.</p>
+        <address class="contact__addr reveal">MY-TOWN<br>Aleja Józefa Piłsudskiego 34<br>35-001 Rzeszów</address>
+        <a class="link-arrow reveal" href="https://www.openstreetmap.org/search?query=Aleja%20J%C3%B3zefa%20Pi%C5%82sudskiego%2034%20Rzesz%C3%B3w" target="_blank" rel="noopener">Wyznacz trasę</a>
+      </div>
+      <form class="form" id="formularz" data-form data-mailto="sprzedaz@my-town.example" novalidate>
+  <div class="field"><input id="f-name" name="imie" type="text" autocomplete="name" placeholder=" " required><label for="f-name">Imię i nazwisko</label><p class="field__err" hidden>Wpisz imię i nazwisko.</p></div>
+  <div class="field"><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " required><label for="f-email">E-mail</label><p class="field__err" hidden>Wpisz poprawny adres e-mail.</p></div>
+  <div class="field"><input id="f-tel" name="telefon" type="tel" autocomplete="tel" placeholder=" "><label for="f-tel">Telefon</label></div>
+  <div class="field"><input id="f-lokal" name="lokal" type="text" autocomplete="off" placeholder=" "><label for="f-lokal">Lokal (np. A 016)</label></div>
+  <div class="field field--full"><textarea id="f-msg" name="wiadomosc" rows="3" placeholder=" "></textarea><label for="f-msg">Wiadomość</label></div>
+  <label class="consent field--full"><input type="checkbox" name="zgoda" required><span>Wyrażam zgodę na kontakt w sprawie oferty MY-TOWN i przetwarzanie moich danych w tym celu.</span></label>
+  <div class="form__foot field--full">
+    <button class="btn btn--solid" type="submit">Wyślij zapytanie</button>
+    <p class="form__status" role="status" data-status></p>
+  </div>
+</form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <a href="index.html"><img src="img/logo-mytown.png?v=2611271545" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
+      <p class="footer__claim">Moje miasto. Wszystko w jednym miejscu.</p>
+    </div>
+    <div class="footer__cols">
+      <div><h3>Inwestycja</h3><a href="inwestycja.html">Model 70%</a><a href="budynek.html">Budynek</a><a href="lokalizacja.html">Lokalizacja</a></div>
+      <div><h3>Apartamenty</h3><a href="apartamenty.html#wybor">Wybór wieży i piętra</a><a href="apartamenty.html#wyszukiwarka">Wyszukiwarka</a><a href="kontakt.html">Zapytaj o lokal</a></div>
+      <div><h3>Biuro sprzedaży</h3><p>Aleja Józefa Piłsudskiego 34<br>35-001 Rzeszów</p><a href="kontakt.html">Formularz kontaktowy</a></div>
+    </div>
+    <div class="footer__legal">
+      <span>© 2026 MY-TOWN</span>
+      <span>Treść strony nie stanowi oferty w rozumieniu Kodeksu cywilnego. Wizualizacje mają charakter poglądowy.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+
+<script src="js/main.js?v=2611271545" defer></script>
+</body>
+</html>

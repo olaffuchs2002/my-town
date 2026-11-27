@@ -1,0 +1,4 @@
+_src/
+tools/
+.DS_Store
+*.py

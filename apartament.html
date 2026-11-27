@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karta apartamentu | MY-TOWN Rzeszów</title>
+<meta name="description" content="Karta apartamentu inwestycyjnego MY-TOWN: wieża, piętro, metraż, liczba pokoi, cena i zapytanie do biura sprzedaży.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Karta apartamentu | MY-TOWN Rzeszów">
+<meta property="og:description" content="Karta apartamentu inwestycyjnego MY-TOWN: wieża, piętro, metraż, liczba pokoi, cena i zapytanie do biura sprzedaży.">
+<meta property="og:image" content="img/mytown-wybor-900.jpg?v=2611271545">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/mytown.css?v=2611271545">
+
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('mt-seen'))document.documentElement.classList.add('seen')}catch(e){}</script>
+</head>
+<body class="page-apartament">
+<div class="loader" data-loader aria-hidden="true">
+  <img src="img/logo-mytown.png?v=2611271545" alt="" width="372" height="96">
+  <span class="loader__bar"><i></i></span>
+</div>
+<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2611271545" alt="" width="372" height="96"></div>
+
+<a class="skip" href="#start">Przejdź do treści</a>
+
+<header class="nav" data-nav>
+  <div class="nav__in">
+    <a class="nav__logo" href="index.html" aria-label="MY-TOWN, strona główna">
+      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2611271545" alt="MY-TOWN" width="372" height="96">
+      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2611271545" alt="" width="372" height="96" aria-hidden="true">
+    </a>
+    <nav class="nav__links" aria-label="Główna nawigacja">
+      <a href="inwestycja.html" data-nav-key="inwestycja">Inwestycja</a>
+      <a href="apartamenty.html" data-nav-key="apartamenty" aria-current="page">Apartamenty</a>
+      <a href="budynek.html" data-nav-key="budynek">Budynek</a>
+      <a href="lokalizacja.html" data-nav-key="lokalizacja">Lokalizacja</a>
+      <a href="kontakt.html" data-nav-key="kontakt">Kontakt</a>
+    </nav>
+    <a class="btn btn--line nav__cta" href="apartamenty.html">Wybierz apartament</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="sr-only">Menu</span><i></i><i></i>
+    </button>
+  </div>
+  <div class="menu" id="menu" data-menu hidden>
+    <a href="index.html" data-nav-key="index">Strona główna</a>
+    <a href="inwestycja.html" data-nav-key="inwestycja">Inwestycja</a>
+    <a href="apartamenty.html" data-nav-key="apartamenty" aria-current="page">Apartamenty</a>
+    <a href="budynek.html" data-nav-key="budynek">Budynek</a>
+    <a href="lokalizacja.html" data-nav-key="lokalizacja">Lokalizacja</a>
+    <a href="kontakt.html" data-nav-key="kontakt">Kontakt</a>
+    <p class="menu__addr">Aleja Józefa Piłsudskiego 34, Rzeszów</p>
+  </div>
+</header>
+
+<main id="start">
+<section class="apt dark" aria-labelledby="apt-h" data-apt>
+    <div class="apt__grid">
+      <div class="apt__info">
+        <nav class="crumbs" aria-label="Okruszki"><a href="apartamenty.html">Apartamenty</a><span>/</span><a href="apartamenty.html#wieza-A" data-apt-crumb>Wieża</a></nav>
+        <p class="eyebrow" data-apt-eyebrow>Karta apartamentu</p>
+        <h1 id="apt-h" class="apt__title" data-apt-title>Apartament</h1>
+        <p class="apt__status" data-apt-status></p>
+        <dl class="apt__facts" data-apt-facts></dl>
+        <div class="apt__price" data-apt-price></div>
+        <div class="apt__actions">
+          <a class="btn btn--solid" href="#zapytanie">Zapytaj o ten apartament</a>
+          <a class="btn btn--line" href="apartamenty.html">Wróć do wyboru</a>
+        </div>
+        <div class="apt__nav" data-apt-pager></div>
+      </div>
+      <figure class="apt__visual" aria-label="Położenie apartamentu w budynku">
+        <div class="apt__visual-in">
+          <img data-apt-img alt="Wieża MY-TOWN z zaznaczonym piętrem apartamentu" width="1600" height="1600" fetchpriority="high">
+          <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" data-apt-svg aria-hidden="true"></svg>
+        </div>
+        <figcaption class="apt__caption" data-apt-caption></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="apt-more light" aria-labelledby="more-h">
+    <div class="wrap apt-more__grid">
+      <div>
+        <p class="eyebrow">Na tym samym piętrze</p>
+        <h2 id="more-h" class="h2" data-apt-more-h>Inne apartamenty</h2>
+        <p class="lead">Rzut lokalu, wzór umowy dzierżawy i harmonogram płatności otrzymasz od opiekuna sprzedaży.</p>
+      </div>
+      <ul class="apt-more__list" data-apt-more></ul>
+    </div>
+  </section>
+
+  <section class="contact dark" id="zapytanie" aria-labelledby="contact-h">
+    <div class="wrap contact__grid">
+      <div>
+        <p class="eyebrow">Zapytanie</p>
+        <h2 id="contact-h" class="h2" data-apt-form-h>Zapytaj o ten apartament</h2>
+        <p class="lead">Opiekun sprzedaży odeśle kartę lokalu z rzutem, aktualną cenę i warunki umowy dzierżawy z operatorem hotelowym.</p>
+        <address class="contact__addr">MY-TOWN<br>Aleja Józefa Piłsudskiego 34<br>35-001 Rzeszów</address>
+      </div>
+      <form class="form" id="formularz" data-form data-mailto="sprzedaz@my-town.example" novalidate>
+  <div class="field"><input id="f-name" name="imie" type="text" autocomplete="name" placeholder=" " required><label for="f-name">Imię i nazwisko</label><p class="field__err" hidden>Wpisz imię i nazwisko.</p></div>
+  <div class="field"><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " required><label for="f-email">E-mail</label><p class="field__err" hidden>Wpisz poprawny adres e-mail.</p></div>
+  <div class="field"><input id="f-tel" name="telefon" type="tel" autocomplete="tel" placeholder=" "><label for="f-tel">Telefon</label></div>
+  <div class="field"><input id="f-lokal" name="lokal" type="text" autocomplete="off" placeholder=" "><label for="f-lokal">Lokal (np. A 016)</label></div>
+  <div class="field field--full"><textarea id="f-msg" name="wiadomosc" rows="3" placeholder=" "></textarea><label for="f-msg">Wiadomość</label></div>
+  <label class="consent field--full"><input type="checkbox" name="zgoda" required><span>Wyrażam zgodę na kontakt w sprawie oferty MY-TOWN i przetwarzanie moich danych w tym celu.</span></label>
+  <div class="form__foot field--full">
+    <button class="btn btn--solid" type="submit">Wyślij zapytanie</button>
+    <p class="form__status" role="status" data-status></p>
+  </div>
+</form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <a href="index.html"><img src="img/logo-mytown.png?v=2611271545" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
+      <p class="footer__claim">Moje miasto. Wszystko w jednym miejscu.</p>
+    </div>
+    <div class="footer__cols">
+      <div><h3>Inwestycja</h3><a href="inwestycja.html">Model 70%</a><a href="budynek.html">Budynek</a><a href="lokalizacja.html">Lokalizacja</a></div>
+      <div><h3>Apartamenty</h3><a href="apartamenty.html#wybor">Wybór wieży i piętra</a><a href="apartamenty.html#wyszukiwarka">Wyszukiwarka</a><a href="kontakt.html">Zapytaj o lokal</a></div>
+      <div><h3>Biuro sprzedaży</h3><p>Aleja Józefa Piłsudskiego 34<br>35-001 Rzeszów</p><a href="kontakt.html">Formularz kontaktowy</a></div>
+    </div>
+    <div class="footer__legal">
+      <span>© 2026 MY-TOWN</span>
+      <span>Treść strony nie stanowi oferty w rozumieniu Kodeksu cywilnego. Wizualizacje mają charakter poglądowy.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="data/mieszkania.js?v=2611271545"></script>
+<script src="data/wieze.js?v=2611271545"></script>
+<script src="js/apartament.js?v=2611271545" defer></script>
+<script src="js/main.js?v=2611271545" defer></script>
+</body>
+</html>
