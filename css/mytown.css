@@ -1367,3 +1367,11 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .picker__layer--view .picker__flit { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 .picker__layer--view .picker__flit.is-on { opacity: 1; }
 .pk-view .pk-floor, .pk-view .pk-floor.is-hover, .pk-view .pk-floor.is-picked, .pk-view .pk-floor.is-empty { fill: rgba(0,0,0,0); stroke: none; }
+
+/* picker v7: wide close-up frames placed by JS (fitView) so the whole tower base stays in view */
+.picker__vbox { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+.picker__vbox img, .picker__vbox .picker__svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+/* wide screens: the close-up zooms out to keep the whole tower; the sides get a blurred copy */
+.picker__vbg { position: absolute; inset: -40px; width: calc(100% + 80px) !important; height: calc(100% + 80px) !important; object-fit: cover; filter: blur(28px) brightness(.85); pointer-events: none; }
+.picker__vbg:not([src]) { display: none; }
+.picker__vbox.is-narrow, .apt__visual-in.is-narrow { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%); }

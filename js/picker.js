@@ -134,6 +134,19 @@
 
   /* ---------------- step 2: close-up of one tower ---------------- */
   var vGroup = null, floorImgs = {};
+  /* cover the layer with the (non-square) view, keeping its focus box in sight */
+  var fitBox = function (box, w, h, view) {
+    var vb = view.vb || [800, 800], fo = view.focus || [0, 0, vb[0], vb[1]];
+    if (!w || !h) return;
+    var fw = (fo[2] - fo[0]) * 1.04, fh = (fo[3] - fo[1]) * 1.04;
+    var cover = Math.max(w / vb[0], h / vb[1]), contain = Math.min(w / vb[0], h / vb[1]);
+    var k = Math.max(contain, Math.min(cover, w / fw, h / fh)), bw = vb[0] * k, bh = vb[1] * k;
+    var pos = function (size, view, c0, c1) { return size <= view ? (view - size) / 2 : -Math.max(0, Math.min(size - view, (c0 + c1) / 2 * k - view / 2)); };
+    box.style.width = bw + 'px'; box.style.height = bh + 'px'; box.classList.toggle('is-narrow', bw < w - 1);
+    box.style.transform = 'translate(' + pos(bw, w, fo[0], fo[2]) + 'px,' + pos(bh, h, fo[1], fo[3]) + 'px)';
+  };
+  function fitView(box, layer, view) { fitBox(box, layer.offsetWidth, layer.offsetHeight, view); }
+  var viewBox = stage.querySelector('[data-view-box]'), viewBg = stage.querySelector('[data-view-bg]');
   /* the user's photo with one floor lit: hovered floor first, otherwise the picked one */
   function showFloor(f) {
     var on = f != null ? String(f) : (state.floor != null ? String(state.floor) : null);
@@ -141,8 +154,11 @@
   }
   function drawView(t) {
     var view = W.views[W.towerView[t]], data = view.towers[t];
-    var src = litSrc(W.towerView[t], t);
+    var src = litSrc(W.towerView[t], t), vb = view.vb || [800, 800];
+    svgV.setAttribute('viewBox', '0 0 ' + vb[0] + ' ' + vb[1]);
+    fitView(viewBox, viewLayer, view);
     if (viewImg.getAttribute('src') !== src) viewImg.setAttribute('src', src);
+    if (viewBg.getAttribute('src') !== src) viewBg.setAttribute('src', src);
     viewImg.alt = 'Wieża ' + t + ' MY-TOWN z zaznaczonymi piętrami';
     viewLayer.querySelectorAll('.picker__flit').forEach(function (n) { n.parentNode.removeChild(n); });
     floorImgs = {};
@@ -150,13 +166,13 @@
     if (fl) Object.keys(fl).forEach(function (f) {
       var im = document.createElement('img'); im.className = 'picker__flit'; im.alt = ''; im.decoding = 'async'; im.setAttribute('aria-hidden', 'true');
       im.width = 1600; im.height = 1600; im.src = small ? fl[f].img900 : fl[f].img;
-      viewLayer.insertBefore(im, svgV); floorImgs[f] = im;
+      svgV.parentNode.insertBefore(im, svgV); floorImgs[f] = im;
     });
     while (svgV.firstChild) svgV.removeChild(svgV.firstChild);
     var defs = el('defs', {});
     if (data.clip) { var cp = el('clipPath', { id: 'pk-clip' }); cp.appendChild(el('polygon', { points: data.clip })); defs.appendChild(cp); }
     var mask = el('mask', { id: 'pk-mask' });
-    mask.appendChild(el('rect', { x: 0, y: 0, width: 800, height: 800, fill: '#fff' }));
+    mask.appendChild(el('rect', { x: 0, y: 0, width: vb[0], height: vb[1], fill: '#fff' }));
     mask.appendChild(el('polygon', { points: data.outline, fill: '#000' }));
     defs.appendChild(mask);
     svgV.appendChild(defs);
@@ -302,6 +318,8 @@
   });
 
   body.addEventListener('mouseleave', function () { if (vGroup) { clearHover(svgV); showFloor(null); } });
+
+  window.addEventListener('resize', function () { if (shownTower) fitView(viewBox, viewLayer, W.views[W.towerView[shownTower]]); });
 
   /* apartamenty.html#wieza-B opens tower B */
   var hm = /^#wieza-([ABC])$/.exec(location.hash);

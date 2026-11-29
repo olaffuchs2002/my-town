@@ -57,20 +57,25 @@
   function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
   if (W.views && W.towerView && W.towerView[d.wieza]) {
     var view = W.views[W.towerView[d.wieza]], data = view.towers[d.wieza];
-    var img = $('[data-apt-img]');
-    img.src = window.innerWidth < 700 ? (view.img900 || view.img) : view.img;
-    var defs = el('defs', {});
-    var mask = el('mask', { id: 'apt-mask' });
-    mask.appendChild(el('rect', { x: 0, y: 0, width: 800, height: 800, fill: '#fff' }));
-    mask.appendChild(el('polygon', { points: data.outline, fill: '#000' }));
-    defs.appendChild(mask);
-    if (data.clip) { var cp = el('clipPath', { id: 'apt-clip' }); cp.appendChild(el('polygon', { points: data.clip })); defs.appendChild(cp); }
-    svg.appendChild(defs);
-    svg.appendChild(el('rect', { x: 0, y: 0, width: 800, height: 800, class: 'pk-dim pk-dim--on', mask: 'url(#apt-mask)' }));
-    var g = el('g', data.clip ? { 'clip-path': 'url(#apt-clip)' } : {});
-    g.appendChild(el('polygon', { points: data.outline, class: 'apt-tower' }));
-    if (data.floors[d.pietro]) g.appendChild(el('polygon', { points: data.floors[d.pietro], class: 'apt-floor' }));
-    svg.appendChild(g);
+    var img = $('[data-apt-img]'), small = window.innerWidth < 700;
+    /* the user's photo with this flat's floor lit (falls back to the lit tower) */
+    var pic = (view.floorLit && view.floorLit[d.wieza] && view.floorLit[d.wieza][d.pietro]) || (view.lit && view.lit[d.wieza]) || view;
+    img.src = small ? (pic.img900 || pic.img) : pic.img;
+    var vb = view.vb || [800, 800], fo = view.focus || [0, 0, vb[0], vb[1]], fbox = img.parentNode, fig = fbox.parentNode;
+    svg.setAttribute('viewBox', '0 0 ' + vb[0] + ' ' + vb[1]);
+    var fitBox = function (box, w, h, view) {
+      var vb = view.vb || [800, 800], fo = view.focus || [0, 0, vb[0], vb[1]];
+      if (!w || !h) return;
+      var fw = (fo[2] - fo[0]) * 1.04, fh = (fo[3] - fo[1]) * 1.04;
+      var cover = Math.max(w / vb[0], h / vb[1]), contain = Math.min(w / vb[0], h / vb[1]);
+      var k = Math.max(contain, Math.min(cover, w / fw, h / fh)), bw = vb[0] * k, bh = vb[1] * k;
+      var pos = function (size, view, c0, c1) { return size <= view ? (view - size) / 2 : -Math.max(0, Math.min(size - view, (c0 + c1) / 2 * k - view / 2)); };
+      box.style.width = bw + 'px'; box.style.height = bh + 'px'; box.classList.toggle('is-narrow', bw < w - 1);
+      box.style.transform = 'translate(' + pos(bw, w, fo[0], fo[2]) + 'px,' + pos(bh, h, fo[1], fo[3]) + 'px)';
+    };
+    var bg = fig.querySelector('[data-apt-bg]'); if (bg) bg.src = img.src;
+    var fit = function () { fbox.style.right = 'auto'; fbox.style.bottom = 'auto'; fbox.style.transformOrigin = '0 0'; fbox.style.transition = 'none'; fbox.style.left = '0'; fbox.style.top = '0'; fitBox(fbox, fig.offsetWidth, fig.offsetHeight, view); };
+    fit(); window.addEventListener('resize', fit);
   }
   $('[data-apt-caption]').textContent = 'Wieża ' + d.wieza + ' · piętro ' + d.pietro;
 
