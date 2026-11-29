@@ -49,7 +49,7 @@
     var b = box(W.aerial.towers[t].outline);
     var w = aerialZoom.offsetWidth, h = aerialZoom.offsetHeight, k = Math.max(w / 800, h / 800);
     var px = (w - 800 * k) / 2 + (b.x0 + b.x1) / 2 * k - w / 2, py = (h - 800 * k) / 2 + (b.y0 + b.y1) / 2 * k - h / 2;
-    var sc = mode === 'go' ? 2.3 : 1.12, f = mode === 'go' ? sc : 0.45;
+    var sc = mode === 'go' ? 2.3 : 1.2, f = mode === 'go' ? sc : 0.6;
     aerialZoom.style.transform = 'translate(' + (-px * f).toFixed(1) + 'px,' + (-py * f).toFixed(1) + 'px) scale(' + sc + ')';
   }
   var hovered = null;
@@ -58,7 +58,7 @@
     hovered = t;
     Object.keys(aGroups).forEach(function (k) { aGroups[k].classList.toggle('is-hover', k === t); });
     document.querySelectorAll('[data-pick-tower]').forEach(function (b) { b.classList.toggle('is-hot', b.getAttribute('data-pick-tower') === t); });
-    if (t) aHole.setAttribute('points', W.aerial.towers[t].outline);
+    Object.keys(litA).forEach(function (k) { litA[k].classList.toggle('is-on', k === t); });
     stage.classList.toggle('is-hovering', !!t);
     camera(t, 'hover');
   }
@@ -67,12 +67,24 @@
   var preloaded = false;
   function preload() {
     if (preloaded) return; preloaded = true;
-    Object.keys(W.views).forEach(function (v) { var i = new Image(); i.decoding = 'async'; i.src = window.innerWidth < 700 ? (W.views[v].img900 || W.views[v].img) : W.views[v].img; });
+    Object.keys(litA).forEach(function (t) { litA[t].src = litA[t].dataset.src; });
+    Object.keys(W.towerView).forEach(function (t) { var i = new Image(); i.decoding = 'async'; i.src = litSrc(W.towerView[t], t); });
   }
   stage.addEventListener('pointerenter', preload, { once: true });
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 2500); })(preload, { timeout: 4000 }); });
 
   /* ---------------- step 1: aerial ---------------- */
+  /* the user's own photos with one tower lit; hovering a tower swaps to its photo */
+  var small = window.innerWidth < 700, litA = {};
+  if (W.aerial.lit) Object.keys(W.aerial.lit).forEach(function (t) {
+    var im = document.createElement('img');
+    im.className = 'picker__lit'; im.alt = ''; im.decoding = 'async'; im.setAttribute('aria-hidden', 'true');
+    im.width = 1800; im.height = 1800;
+    im.dataset.src = small ? W.aerial.lit[t].img900 : W.aerial.lit[t].img;
+    aerialZoom.insertBefore(im, svgA);
+    litA[t] = im;
+  });
+  function litSrc(v, t) { var l = W.views[v].lit && W.views[v].lit[t]; return l ? (small ? l.img900 : l.img) : (small ? (W.views[v].img900 || W.views[v].img) : W.views[v].img); }
   var aGroups = {};
   var aDefs = el('defs', {}), aMask = el('mask', { id: 'pk-amask' });
   aMask.appendChild(el('rect', { x: 0, y: 0, width: 800, height: 800, fill: '#fff' }));
@@ -124,7 +136,7 @@
   var vGroup = null;
   function drawView(t) {
     var view = W.views[W.towerView[t]], data = view.towers[t];
-    var src = window.innerWidth < 700 ? (view.img900 || view.img) : view.img;
+    var src = litSrc(W.towerView[t], t);
     if (viewImg.getAttribute('src') !== src) viewImg.setAttribute('src', src);
     viewImg.alt = 'Wieża ' + t + ' MY-TOWN z zaznaczonymi piętrami';
     while (svgV.firstChild) svgV.removeChild(svgV.firstChild);
@@ -135,10 +147,8 @@
     mask.appendChild(el('polygon', { points: data.outline, fill: '#000' }));
     defs.appendChild(mask);
     svgV.appendChild(defs);
-    svgV.appendChild(el('rect', { x: 0, y: 0, width: 800, height: 800, class: 'pk-dim', mask: 'url(#pk-mask)' }));
     vGroup = el('g', { class: 'pk-view', 'data-tower': t });
     if (data.clip) vGroup.setAttribute('clip-path', 'url(#pk-clip)');
-    vGroup.appendChild(el('polygon', { points: data.outline, class: 'pk-vline' }));
     Object.keys(data.floors).forEach(function (f) {
       var fl = +f;
       vGroup.appendChild(el('polygon', { points: data.floors[f], class: 'pk-floor' + (units(t, fl).length ? '' : ' is-empty'), 'data-floor': fl }));

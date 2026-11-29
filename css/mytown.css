@@ -1346,3 +1346,19 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .picker__grid.is-step1 .picker__facts { justify-self: stretch; }
 .picker__tip[hidden] { display: none; }
 .picker__grid.is-step1 .picker__towers span strong { white-space: nowrap; }
+
+/* =============== picker v5: the user's lit photos replace drawn outlines =============== */
+.picker__zoom .picker__lit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .55s var(--ease); pointer-events: none; }
+.picker__zoom .picker__lit.is-on { opacity: 1; }
+/* towers stay clickable, but nothing is drawn over the photos */
+.picker__layer--aerial .pk-outline, .picker__layer--aerial .pk-tower.is-hover .pk-outline,
+.picker__stage:not(.has-tower):not(.is-hovering) .picker__layer--aerial .pk-outline,
+.picker__stage:not(.has-tower) .pk-tower:not(.is-hover) .pk-outline { fill: rgba(0,0,0,0); stroke: none; animation: none; cursor: pointer; }
+.pk-shade, .is-hovering .pk-shade, .is-view .pk-shade { opacity: 0; }
+.picker__layer--aerial .pk-tower { pointer-events: all; }
+/* floors on the close-up: invisible until hovered or picked */
+.pk-view .pk-floor { fill: rgba(255,255,255,0); stroke: none; }
+.pk-view .pk-floor.is-hover { fill: rgba(255,255,255,.28); }
+.pk-view .pk-floor.is-picked { fill: rgba(255,255,255,.45); }
+.pk-view .pk-floor.is-empty { fill: rgba(0,0,0,0); cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .picker__zoom .picker__lit { transition: none; } }
