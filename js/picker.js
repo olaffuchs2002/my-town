@@ -133,12 +133,25 @@
   }
 
   /* ---------------- step 2: close-up of one tower ---------------- */
-  var vGroup = null;
+  var vGroup = null, floorImgs = {};
+  /* the user's photo with one floor lit: hovered floor first, otherwise the picked one */
+  function showFloor(f) {
+    var on = f != null ? String(f) : (state.floor != null ? String(state.floor) : null);
+    Object.keys(floorImgs).forEach(function (k) { floorImgs[k].classList.toggle('is-on', k === on); });
+  }
   function drawView(t) {
     var view = W.views[W.towerView[t]], data = view.towers[t];
     var src = litSrc(W.towerView[t], t);
     if (viewImg.getAttribute('src') !== src) viewImg.setAttribute('src', src);
     viewImg.alt = 'Wieża ' + t + ' MY-TOWN z zaznaczonymi piętrami';
+    viewLayer.querySelectorAll('.picker__flit').forEach(function (n) { n.parentNode.removeChild(n); });
+    floorImgs = {};
+    var fl = view.floorLit && view.floorLit[t];
+    if (fl) Object.keys(fl).forEach(function (f) {
+      var im = document.createElement('img'); im.className = 'picker__flit'; im.alt = ''; im.decoding = 'async'; im.setAttribute('aria-hidden', 'true');
+      im.width = 1600; im.height = 1600; im.src = small ? fl[f].img900 : fl[f].img;
+      viewLayer.insertBefore(im, svgV); floorImgs[f] = im;
+    });
     while (svgV.firstChild) svgV.removeChild(svgV.firstChild);
     var defs = el('defs', {});
     if (data.clip) { var cp = el('clipPath', { id: 'pk-clip' }); cp.appendChild(el('polygon', { points: data.clip })); defs.appendChild(cp); }
@@ -200,6 +213,7 @@
       stage.classList.add('is-view');
       viewLayer.setAttribute('aria-hidden', 'false');
       vGroup.querySelectorAll('.pk-floor').forEach(function (p) { p.classList.toggle('is-picked', +p.getAttribute('data-floor') === f); });
+      showFloor(null);
     } else {
       stage.classList.remove('is-view', 'is-hovering');
       viewLayer.setAttribute('aria-hidden', 'true');
@@ -259,11 +273,12 @@
   svgV.addEventListener('pointermove', function (e) {
     var p = e.target.closest('.pk-floor');
     clearHover(svgV);
-    if (!p || !state.tower) { hideTip(); return; }
+    if (!p || !state.tower) { hideTip(); showFloor(null); return; }
     p.classList.add('is-hover');
+    showFloor(+p.getAttribute('data-floor'));
     if (finePointer) showTip(floorTip(state.tower, +p.getAttribute('data-floor')), e);
   });
-  svgV.addEventListener('pointerleave', function () { hideTip(); clearHover(svgV); });
+  svgV.addEventListener('pointerleave', function () { hideTip(); clearHover(svgV); showFloor(null); });
   svgV.addEventListener('click', function (e) {
     var p = e.target.closest('.pk-floor');
     if (p && !p.classList.contains('is-empty')) pickFloor(+p.getAttribute('data-floor'));
@@ -283,7 +298,10 @@
     if (!vGroup) return;
     clearHover(svgV);
     if (fb) { var p = vGroup.querySelector('[data-floor="' + fb.getAttribute('data-pick-floor') + '"]'); if (p) p.classList.add('is-hover'); }
+    showFloor(fb ? +fb.getAttribute('data-pick-floor') : null);
   });
+
+  body.addEventListener('mouseleave', function () { if (vGroup) { clearHover(svgV); showFloor(null); } });
 
   /* apartamenty.html#wieza-B opens tower B */
   var hm = /^#wieza-([ABC])$/.exec(location.hash);

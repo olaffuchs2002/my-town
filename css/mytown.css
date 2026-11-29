@@ -1362,3 +1362,8 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .pk-view .pk-floor.is-picked { fill: rgba(255,255,255,.45); }
 .pk-view .pk-floor.is-empty { fill: rgba(0,0,0,0); cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .picker__zoom .picker__lit { transition: none; } }
+
+/* picker v6: the user's photos with one floor lit; the SVG floors are invisible hit areas */
+.picker__layer--view .picker__flit { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.picker__layer--view .picker__flit.is-on { opacity: 1; }
+.pk-view .pk-floor, .pk-view .pk-floor.is-hover, .pk-view .pk-floor.is-picked, .pk-view .pk-floor.is-empty { fill: rgba(0,0,0,0); stroke: none; }
