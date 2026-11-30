@@ -1387,3 +1387,4 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .hero__down .arr { width: 10px; height: 16px; transition: transform .35s var(--ease); }
 .hero__down:hover .arr { transform: translateY(3px); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.hero--full .hero__panel--sky .hero__down:hover, .hero--full .hero__panel--sky .hero__down:focus-visible { background: #fff; color: var(--ink); border-color: #fff; }
