@@ -1383,3 +1383,7 @@ html:not(.lenis) { scroll-behavior: smooth; }
   .hero--full .hero__panel--sky .hero__foot { margin-top: 0; }
   .hero--full .hero__panel--sky .btn--solid { min-height: 58px; padding: 0 30px; font-size: 13px; gap: 14px; box-shadow: 0 10px 30px rgba(14,14,14,.18); }
 }
+/* hero button scrolls down to the next section */
+.hero__down .arr { width: 10px; height: 16px; transition: transform .35s var(--ease); }
+.hero__down:hover .arr { transform: translateY(3px); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
