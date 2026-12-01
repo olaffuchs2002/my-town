@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Karta apartamentu | MY-TOWN Rzeszów">
 <meta property="og:description" content="Karta apartamentu inwestycyjnego MY-TOWN: wieża, piętro, metraż, liczba pokoi, cena i zapytanie do biura sprzedaży.">
-<meta property="og:image" content="img/mytown-wybor-900.jpg?v=2611301331">
+<meta property="og:image" content="img/mytown-wybor-900.jpg?v=2612011932">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,24 +16,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/mytown.css?v=2611301331">
+<link rel="stylesheet" href="css/mytown.css?v=2612011932">
 
 <script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('mt-seen'))document.documentElement.classList.add('seen')}catch(e){}</script>
 </head>
 <body class="page-apartament">
 <div class="loader" data-loader aria-hidden="true">
-  <img src="img/logo-mytown.png?v=2611301331" alt="" width="372" height="96">
+  <img src="img/logo-mytown.png?v=2612011932" alt="" width="372" height="96">
   <span class="loader__bar"><i></i></span>
 </div>
-<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2611301331" alt="" width="372" height="96"></div>
+<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2612011932" alt="" width="372" height="96"></div>
 
 <a class="skip" href="#start">Przejdź do treści</a>
 
 <header class="nav" data-nav>
   <div class="nav__in">
     <a class="nav__logo" href="index.html" aria-label="MY-TOWN, strona główna">
-      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2611301331" alt="MY-TOWN" width="372" height="96">
-      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2611301331" alt="" width="372" height="96" aria-hidden="true">
+      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2612011932" alt="MY-TOWN" width="372" height="96">
+      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2612011932" alt="" width="372" height="96" aria-hidden="true">
     </a>
     <nav class="nav__links" aria-label="Główna nawigacja">
       <a href="inwestycja.html" data-nav-key="inwestycja">Inwestycja</a>
@@ -85,12 +85,34 @@
     </div>
   </section>
 
+  <section class="plan-sec" id="rzut" aria-labelledby="plan-h" data-plan hidden>
+    <div class="wrap plan-sec__grid">
+      <figure class="plan-sec__plan">
+        <div class="plan-sec__draw" data-plan-draw>
+          <img data-plan-img alt="" width="1600" height="1600" loading="lazy">
+          <figcaption class="plan-sec__scale" aria-hidden="true"><span data-plan-scale><i></i><i></i><i></i></span><b>0</b><b>1</b><b>2</b><b>3 m</b></figcaption>
+        </div>
+      </figure>
+      <div class="plan-sec__side">
+        <p class="eyebrow">Rzut mieszkania</p>
+        <h2 id="plan-h" class="h2" data-plan-h>Układ mieszkania</h2>
+        <ol class="plan-rooms" data-plan-rooms></ol>
+        <p class="plan-rooms__total"><span>Powierzchnia użytkowa</span><b data-plan-total></b></p>
+        <figure class="plan-key">
+          <figcaption data-plan-key-cap>Położenie na piętrze</figcaption>
+          <img data-plan-key alt="" width="1200" height="510" loading="lazy">
+        </figure>
+        <p class="plan-sec__note">Rzut ma charakter poglądowy, umeblowanie jest przykładowe i nie wchodzi w skład lokalu.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="apt-more light" aria-labelledby="more-h">
     <div class="wrap apt-more__grid">
       <div>
         <p class="eyebrow">Na tym samym piętrze</p>
         <h2 id="more-h" class="h2" data-apt-more-h>Inne apartamenty</h2>
-        <p class="lead">Rzut lokalu, wzór umowy dzierżawy i harmonogram płatności otrzymasz od opiekuna sprzedaży.</p>
+        <p class="lead">Wzór umowy dzierżawy i harmonogram płatności otrzymasz od opiekuna sprzedaży.</p>
       </div>
       <ul class="apt-more__list" data-apt-more></ul>
     </div>
@@ -123,7 +145,7 @@
 <footer class="footer">
   <div class="wrap">
     <div class="footer__top">
-      <a href="index.html"><img src="img/logo-mytown.png?v=2611301331" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
+      <a href="index.html"><img src="img/logo-mytown.png?v=2612011932" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
       <p class="footer__claim">Moje miasto. Wszystko w jednym miejscu.</p>
     </div>
     <div class="footer__cols">
@@ -141,9 +163,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="data/mieszkania.js?v=2611301331"></script>
-<script src="data/wieze.js?v=2611301331"></script>
-<script src="js/apartament.js?v=2611301331" defer></script>
-<script src="js/main.js?v=2611301331" defer></script>
+<script src="data/mieszkania.js?v=2612011932"></script>
+<script src="data/wieze.js?v=2612011932"></script>
+<script src="data/rzuty.js?v=2612011932"></script>
+<script src="js/apartament.js?v=2612011932" defer></script>
+<script src="js/main.js?v=2612011932" defer></script>
 </body>
 </html>

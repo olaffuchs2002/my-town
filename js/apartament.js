@@ -79,6 +79,25 @@
   }
   $('[data-apt-caption]').textContent = 'Wieża ' + d.wieza + ' · piętro ' + d.pietro;
 
+  /* floor plan cut from the flat's PDF card (data/rzuty.js, tools/karty.py) */
+  var R = (window.RZUTY || {})[d.id], ps = $('[data-plan]');
+  if (R && ps) {
+    var pimg = $('[data-plan-img]');
+    pimg.src = R.plan; pimg.width = R.w; pimg.height = R.h;
+    pimg.alt = 'Rzut apartamentu ' + name + ': ' + R.pomieszczenia.map(function (r) { return r[0].toLowerCase(); }).join(', ');
+    $('[data-plan-h]').textContent = 'Układ apartamentu ' + name;
+    $('[data-plan-rooms]').innerHTML = R.pomieszczenia.map(function (r, n) {
+      return '<li><span class="plan-rooms__no">' + (n + 1) + '</span><span>' + r[0] + '</span><b>' + m2f.format(r[1]) + ' m²</b></li>';
+    }).join('');
+    $('[data-plan-total]').textContent = m2f.format(R.razem || d.m2) + ' m²';
+    /* 3 m scale bar, as a share of the plan's width */
+    var draw = $('[data-plan-draw]'); draw.style.setProperty('--m', (100 / R.mpp / R.w) + '%'); draw.style.setProperty('--ar', R.w / R.h);
+    var key = $('[data-plan-key]');
+    key.src = R.pietroPlan; key.alt = 'Rzut piętra ' + d.pietro + ' z zaznaczonym apartamentem ' + name;
+    $('[data-plan-key-cap]').textContent = 'Położenie na piętrze ' + d.pietro;
+    ps.hidden = false;
+  }
+
   /* other flats on this floor */
   var same = M.filter(function (x) { return x.wieza === d.wieza && x.pietro === d.pietro && x.id !== d.id; }).sort(function (a, b) { return a.nr - b.nr; });
   $('[data-apt-more-h]').textContent = same.length ? 'Inne apartamenty na piętrze ' + d.pietro : 'Jedyny lokal na tym piętrze';
