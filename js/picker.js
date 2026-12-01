@@ -241,22 +241,19 @@
     var floors = Object.keys(W.views[W.towerView[t]].towers[t].floors).map(Number).sort(function (a, b) { return b - a; });
     if (f == null) {
       setSteps(2);
-      /* minimal building section: one slab line per floor, top floor first */
-      var digits = '<span>' + '0123456789'.split('').join('</span><span>') + '</span>';
-      var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p>' +
-        '<div class="fctr" aria-hidden="true"><div class="fctr__num"><span class="fctr__col">' + digits + '</span><span class="fctr__col">' + digits + '</span></div><p class="fctr__sub"></p></div>' +
-        '<div class="fstack" style="--n:' + floors.length + '">';
+      /* floor tiles, top floor first: number, free flats, price from and a bar of how much is still free */
+      var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p><p class="ft-hint">' + (finePointer ? 'Najedź na piętro – podświetli się na zdjęciu' : 'Wybierz piętro – zobaczysz jego lokale') + '</p><div class="ftiles">';
       floors.forEach(function (fl, i) {
-        var own = units(t, fl), list = own.length ? own : units(t).filter(function (d) { return d.poziomy && String(d.poziomy).split('–').map(Number).indexOf(fl) >= 0; });
-        list.sort(function (a, b) { return a.nr - b.nr; });
+        var own = units(t, fl), list = own.length ? own : upper(t, fl);
+        list = list.slice().sort(function (a, b) { return a.nr - b.nr; });
         var fr = free(list), go = own.length ? fl : (list[0] ? list[0].pietro : fl);   /* upper level of two-level flats opens their floor */
-        var info = !fr.length ? 'brak' : own.length ? fr.length + ' ' + plural(fr.length, 'lokal', 'lokale', 'lokali') : 'poziom ' + list[0].poziomy;
-        html += '<button type="button" class="fl' + (own.length ? '' : ' fl--upper') + '" data-pick-floor="' + go + '" data-lit="' + fl + '" style="--i:' + (floors.length - 1 - i) + '"' + (fr.length ? '' : ' disabled') +
-          ' data-sub="' + (!fr.length ? 'Brak wolnych lokali' : own.length ? fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + ' · od ' + short(minPrice(fr)) : 'Górny poziom apartamentów ' + list[0].poziomy) + '" aria-label="Piętro ' + fl + ', ' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '">' +
-          '<b class="fl__no">' + fl + '</b><span class="fl__slab"></span><span class="fl__info">' + info + '</span></button>';
+        var info = !fr.length ? 'brak wolnych<br>lokali' : own.length ? fr.length + ' ' + plural(fr.length, 'wolny', 'wolne', 'wolnych') + '<br>od ' + short(minPrice(fr)) : 'górny poziom<br>lokali ' + list[0].poziomy;
+        var share = list.length ? Math.round(fr.length / list.length * 100) : 0;
+        html += '<button type="button" class="fl ft" data-pick-floor="' + go + '" data-lit="' + fl + '" style="--i:' + i + '"' + (fr.length ? '' : ' disabled') +
+          ' aria-label="Piętro ' + fl + ', ' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '">' +
+          '<b class="ft__no">' + fl + '</b><span class="ft__lab">piętro</span><span class="ft__info">' + info + '</span><i class="ft__bar"><u style="width:' + share + '%"></u></i></button>';
       });
       body.innerHTML = html + '</div>';
-      counter(floors[0], true);
       return;
     }
     setSteps(3);
@@ -301,15 +298,7 @@
   });
   svgV.addEventListener('pointerleave', function () { hideTip(); clearHover(svgV); showFloor(null); slabHover(null); });
   /* the floor under the pointer on the photo lights its slab in the section */
-  /* elevator display: the big floor number rolls digit by digit to the floor under the pointer */
-  function counter(f, idle) {
-    var c = body.querySelector('.fctr'); if (!c || f == null) return;
-    var cols = c.querySelectorAll('.fctr__col'), b = body.querySelector('.fl[data-lit="' + f + '"]');
-    cols[0].style.transform = 'translateY(' + (-Math.floor(f / 10)) + 'em)';
-    cols[1].style.transform = 'translateY(' + (-(f % 10)) + 'em)';
-    c.querySelector('.fctr__sub').textContent = idle ? 'Wskaż piętro na liście lub na zdjęciu' : (b ? b.getAttribute('data-sub') : '');
-  }
-  function slabHover(f) { if (f != null) counter(f); body.querySelectorAll('.fl').forEach(function (b) { b.classList.toggle('is-hover', +(b.getAttribute('data-lit') || b.getAttribute('data-pick-floor')) === f); }); }
+  function slabHover(f) { body.querySelectorAll('.fl').forEach(function (b) { b.classList.toggle('is-hover', +(b.getAttribute('data-lit') || b.getAttribute('data-pick-floor')) === f); }); }
   svgV.addEventListener('click', function (e) {
     var p = e.target.closest('.pk-floor');
     if (!p) return;
@@ -334,7 +323,6 @@
     var lit = fb ? (fb.getAttribute('data-lit') || fb.getAttribute('data-pick-floor')) : null;
     if (fb) { var p = vGroup.querySelector('[data-floor="' + lit + '"]'); if (p) p.classList.add('is-hover'); }
     showFloor(fb ? +lit : null);
-    if (fb) counter(+lit);
   });
 
   body.addEventListener('mouseleave', function () { if (vGroup) { clearHover(svgV); showFloor(null); } });
