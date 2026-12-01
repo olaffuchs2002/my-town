@@ -22,7 +22,6 @@
   if (!d) {
     $('[data-apt-title]').textContent = 'Nie znaleziono lokalu';
     $('[data-apt-status]').innerHTML = 'Sprawdź numer lokalu albo <a href="apartamenty.html">wróć do wyboru apartamentu</a>.';
-    document.querySelector('.apt-more').hidden = true;
     return;
   }
 
@@ -100,13 +99,6 @@
     $('[data-plan-key-cap]').textContent = /–/.test(R.poziom || '') ? 'Położenie na piętrach ' + R.poziom : 'Położenie na piętrze ' + d.pietro;
     ps.hidden = false;
   }
-
-  /* other flats on this floor */
-  var same = M.filter(function (x) { return x.wieza === d.wieza && x.pietro === d.pietro && x.id !== d.id; }).sort(function (a, b) { return a.nr - b.nr; });
-  $('[data-apt-more-h]').textContent = same.length ? 'Inne apartamenty na piętrze ' + d.pietro : 'Jedyny lokal na tym piętrze';
-  $('[data-apt-more]').innerHTML = same.map(function (x) {
-    return '<li><a href="' + href(x) + '"><span class="am__no">' + label(x) + '</span><span>' + x.pokoje + ' ' + plural(x.pokoje, 'pokój', 'pokoje', 'pokoi') + '</span><span>' + m2f.format(x.m2) + ' m²</span><span' + (x.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(x.cena) + ' zł</span></a></li>';
-  }).join('');
 
   /* form */
   $('[data-apt-form-h]').textContent = 'Zapytaj o apartament ' + name;
