@@ -85,14 +85,9 @@
   var moreBtn = document.querySelector('[data-more]');
   var STATUS = { 'dostępne': ['ok', 'Dostępne'], 'zarezerwowane': ['res', 'Rezerwacja'], 'sprzedane': ['sold', 'Sprzedane'] };
 
-  /* the floor "ladder": one line per floor 3–15, the flat's floor drawn bold (like the floor signs in the building) */
-  function ladder(floor) {
-    var out = '<svg class="ladder" viewBox="0 0 64 70" aria-hidden="true">';
-    for (var f = 15, i = 0; f >= 3; f--, i++) {
-      var y = 4 + i * 5, on = f === floor;
-      out += '<line x1="' + (on ? 0 : 10) + '" x2="' + (on ? 64 : 54) + '" y1="' + y + '" y2="' + y + '" class="' + (on ? 'on' : '') + '"/>';
-    }
-    return out + '</svg>';
+  /* small plan cut from the flat's PDF card (tools/karty.py) */
+  function thumb(d) {
+    return '<span class="apt-card__thumb"><img src="img/rzuty/' + d.id + '-mini.webp" alt="" loading="lazy" decoding="async"></span>';
   }
 
   function card(d) {
@@ -101,7 +96,7 @@
     var assumed = d.cenaSzac ? ' data-assumed' : '';
     return '<a class="apt-card" href="apartament.html?lokal=' + d.id + '" aria-label="Apartament ' + label + ', ' + m2f.format(d.m2) + ' m², ' + st[1] + '">' +
       '<span class="apt-card__top"><span class="apt-card__no">' + label + '</span><span class="badge badge--' + st[0] + '">' + st[1] + '</span></span>' +
-      '<span class="apt-card__plan">' + ladder(d.pietro) + '<span class="apt-card__floor"><b>Piętro ' + d.pietro + '</b>Wieża ' + d.wieza + (d.uwagi ? ' · ' + d.uwagi : '') + '</span></span>' +
+      '<span class="apt-card__plan">' + thumb(d) + '<span class="apt-card__floor"><b>Piętro ' + (d.poziomy || d.pietro) + '</b>Wieża ' + d.wieza + (d.uwagi ? ' · ' + d.uwagi : '') + '</span></span>' +
       '<span class="apt-card__m2">' + m2f.format(d.m2) + ' m²</span>' +
       '<span class="apt-card__meta"><span>Pokoje: ' + d.pokoje + '</span><span>Piętro: ' + d.pietro + '</span></span>' +
       '<span class="apt-card__foot"><span class="apt-card__price"' + assumed + '>' + zl.format(d.cena) + ' zł</span>' +

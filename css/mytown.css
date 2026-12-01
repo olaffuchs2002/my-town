@@ -983,10 +983,10 @@ html, body { overflow-x: clip; }
 .apt-card__top { display: flex; justify-content: space-between; align-items: center; }
 .apt-card__no { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: #fff; font-size: 13px; letter-spacing: .04em; }
 .apt-card:hover .apt-card__no { background: var(--paper-2); }
-.apt-card__plan { display: flex; align-items: center; gap: 16px; height: 120px; padding: 0 6px; }
-.ladder { width: 64px; height: 70px; flex: none; }
-.ladder line { stroke: rgba(22,22,22,.28); stroke-width: 1.6; }
-.ladder line.on { stroke: var(--ink); stroke-width: 3.2; }
+.apt-card__plan { display: flex; align-items: center; gap: 18px; height: 150px; padding: 0 2px; }
+.apt-card__thumb { display: block; flex: none; box-sizing: border-box; overflow: hidden; width: 140px; height: 140px; padding: 10px; border-radius: var(--r-md); background: #fff; }
+.apt-card__thumb img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; transition: transform .6s var(--ease); }
+.apt-card:hover .apt-card__thumb img { transform: scale(1.04); }
 .apt-card__floor { display: grid; gap: 4px; font-size: 13px; color: var(--ink-soft); }
 .apt-card__floor b { font: 400 26px/1 var(--serif); color: var(--ink); text-transform: uppercase; letter-spacing: .02em; }
 .apt-card__m2 { font: 400 clamp(30px, 2.4vw, 38px)/1 var(--serif); }
