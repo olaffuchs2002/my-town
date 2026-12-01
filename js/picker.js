@@ -111,7 +111,7 @@
 
   /* tower meta on the buttons */
   Object.keys(W.aerial.towers).forEach(function (t) {
-    var list = units(t), fr = free(list), fl = list.map(function (d) { return d.pietro; });
+    var list = units(t), fr = free(list), fl = list.map(function (d) { return d.pietro; }).concat(list.filter(function (d) { return d.poziomy; }).map(function (d) { return +String(d.poziomy).split('–')[1]; }));
     var meta = document.querySelector('[data-tower-meta="' + t + '"]');
     if (meta && list.length) meta.innerHTML = '<strong>' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '</strong> piętra ' + Math.min.apply(null, fl) + '–' + Math.max.apply(null, fl);
     var facts = document.querySelector('[data-tower-facts="' + t + '"]');
@@ -123,15 +123,6 @@
         (fr.length ? '<div><dt>Cena od</dt><dd' + (fr.some(function (d) { return d.cenaSzac; }) ? ' data-assumed' : '') + '>' + zl.format(minPrice(fr)) + ' zł</dd></div>' : '');
     }
   });
-  /* whole-building summary at the foot of the panel */
-  var sum = document.querySelector('[data-picker-sum]');
-  if (sum && M.length) {
-    var allM2 = M.map(function (d) { return d.m2; });
-    sum.innerHTML = '<div><dd>' + M.length + '</dd><dt>apartamentów</dt></div>' +
-      '<div><dd>' + Math.floor(Math.min.apply(null, allM2)) + '–' + Math.ceil(Math.max.apply(null, allM2)) + '</dd><dt>m² powierzchni</dt></div>' +
-      '<div><dd>70%</dd><dt>przychodu z najmu</dt></div>';
-  }
-
   /* ---------------- step 2: close-up of one tower ---------------- */
   var vGroup = null, floorImgs = {};
   /* cover the layer with the (non-square) view, keeping its focus box in sight */
