@@ -28,7 +28,10 @@
     return (d >= 2 && d <= 4 && (t < 12 || t > 14)) ? few : many;
   }
   function units(t, f) { return M.filter(function (d) { return d.wieza === t && (f == null || d.pietro === f); }); }
+  /* two-level flats sit on their lower floor in the data; this also finds them on the upper one */
+  function upper(t, f) { return units(t).filter(function (d) { return d.poziomy && +String(d.poziomy).split('–')[1] === f; }); }
   function free(list) { return list.filter(function (d) { return d.status === 'dostępne'; }); }
+  function short(v) { return v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + ' mln zł' : Math.round(v / 1000) + ' tys. zł'; }
   function minPrice(list) { return list.length ? Math.min.apply(null, list.map(function (d) { return d.cena; })) : 0; }
   function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
   function pts(str) { return str.split(' ').map(function (q) { return q.split(',').map(Number); }); }
@@ -171,7 +174,7 @@
     if (data.clip) vGroup.setAttribute('clip-path', 'url(#pk-clip)');
     Object.keys(data.floors).forEach(function (f) {
       var fl = +f;
-      vGroup.appendChild(el('polygon', { points: data.floors[f], class: 'pk-floor' + (units(t, fl).length ? '' : ' is-empty'), 'data-floor': fl }));
+      vGroup.appendChild(el('polygon', { points: data.floors[f], class: 'pk-floor' + (units(t, fl).length || upper(t, fl).length ? '' : ' is-empty'), 'data-floor': fl }));
     });
     svgV.appendChild(vGroup);
   }
@@ -192,6 +195,7 @@
   }
   function floorTip(t, f) {
     var list = units(t, f), fr = free(list);
+    if (!list.length && upper(t, f).length) { var u = upper(t, f); return '<b>Wieża ' + t + ' · piętro ' + f + '</b><span>Górny poziom ' + u.length + ' ' + plural(u.length, 'apartamentu', 'apartamentów', 'apartamentów') + ' ' + u[0].poziomy + '</span><em>Kliknij, aby zobaczyć lokale</em>'; }
     if (!list.length) return '<b>Piętro ' + f + '</b><span>Brak lokali w sprzedaży</span>';
     return '<b>Wieża ' + t + ' · piętro ' + f + '</b><span>' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '</span><span>od ' + zl.format(minPrice(fr)) + ' zł</span><em>Kliknij, aby zobaczyć lokale</em>';
   }
@@ -237,10 +241,16 @@
     var floors = Object.keys(W.views[W.towerView[t]].towers[t].floors).map(Number).sort(function (a, b) { return b - a; });
     if (f == null) {
       setSteps(2);
-      var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p><div class="picker__floors">';
-      floors.forEach(function (fl) {
-        var fr = free(units(t, fl));
-        html += '<button type="button" data-pick-floor="' + fl + '"' + (fr.length ? '' : ' disabled') + '><b>' + fl + '</b><span>' + (fr.length ? fr.length + ' ' + plural(fr.length, 'lokal', 'lokale', 'lokali') : 'brak') + '</span></button>';
+      /* minimal building section: one slab line per floor, top floor first */
+      var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p><div class="fstack" style="--n:' + floors.length + '">';
+      floors.forEach(function (fl, i) {
+        var own = units(t, fl), list = own.length ? own : units(t).filter(function (d) { return d.poziomy && String(d.poziomy).split('–').map(Number).indexOf(fl) >= 0; });
+        list.sort(function (a, b) { return a.nr - b.nr; });
+        var fr = free(list), go = own.length ? fl : (list[0] ? list[0].pietro : fl);   /* upper level of two-level flats opens their floor */
+        var info = !fr.length ? 'brak' : own.length ? fr.length + ' ' + plural(fr.length, 'lokal', 'lokale', 'lokali') : 'poziom ' + list[0].poziomy;
+        html += '<button type="button" class="fl' + (own.length ? '' : ' fl--upper') + '" data-pick-floor="' + go + '" data-lit="' + fl + '" style="--i:' + (floors.length - 1 - i) + '"' + (fr.length ? '' : ' disabled') +
+          ' aria-label="Piętro ' + fl + ', ' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '">' +
+          '<b class="fl__no">' + fl + '</b><span class="fl__slab"></span><span class="fl__info">' + info + '</span></button>';
       });
       body.innerHTML = html + '</div>';
       return;
@@ -280,15 +290,20 @@
   svgV.addEventListener('pointermove', function (e) {
     var p = e.target.closest('.pk-floor');
     clearHover(svgV);
-    if (!p || !state.tower) { hideTip(); showFloor(null); return; }
+    if (!p || !state.tower) { hideTip(); showFloor(null); slabHover(null); return; }
     p.classList.add('is-hover');
-    showFloor(+p.getAttribute('data-floor'));
+    showFloor(+p.getAttribute('data-floor')); slabHover(+p.getAttribute('data-floor'));
     if (finePointer) showTip(floorTip(state.tower, +p.getAttribute('data-floor')), e);
   });
-  svgV.addEventListener('pointerleave', function () { hideTip(); clearHover(svgV); showFloor(null); });
+  svgV.addEventListener('pointerleave', function () { hideTip(); clearHover(svgV); showFloor(null); slabHover(null); });
+  /* the floor under the pointer on the photo lights its slab in the section */
+  function slabHover(f) { body.querySelectorAll('.fl').forEach(function (b) { b.classList.toggle('is-hover', +(b.getAttribute('data-lit') || b.getAttribute('data-pick-floor')) === f); }); }
   svgV.addEventListener('click', function (e) {
     var p = e.target.closest('.pk-floor');
-    if (p && !p.classList.contains('is-empty')) pickFloor(+p.getAttribute('data-floor'));
+    if (!p) return;
+    var b = body.querySelector('.fl[data-lit="' + p.getAttribute('data-floor') + '"]');
+    if (b && !b.disabled) pickFloor(+b.getAttribute('data-pick-floor'));
+    else if (!p.classList.contains('is-empty')) pickFloor(+p.getAttribute('data-floor'));
   });
 
   document.querySelectorAll('[data-pick-tower]').forEach(function (b) {
@@ -304,8 +319,9 @@
     var fb = e.target.closest('[data-pick-floor]');
     if (!vGroup) return;
     clearHover(svgV);
-    if (fb) { var p = vGroup.querySelector('[data-floor="' + fb.getAttribute('data-pick-floor') + '"]'); if (p) p.classList.add('is-hover'); }
-    showFloor(fb ? +fb.getAttribute('data-pick-floor') : null);
+    var lit = fb ? (fb.getAttribute('data-lit') || fb.getAttribute('data-pick-floor')) : null;
+    if (fb) { var p = vGroup.querySelector('[data-floor="' + lit + '"]'); if (p) p.classList.add('is-hover'); }
+    showFloor(fb ? +lit : null);
   });
 
   body.addEventListener('mouseleave', function () { if (vGroup) { clearHover(svgV); showFloor(null); } });

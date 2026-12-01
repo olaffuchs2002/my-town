@@ -1413,3 +1413,20 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .plan-rooms li.is-out { background: transparent; border: 1px dashed rgba(22,22,22,.18); }
 .plan-rooms li.is-out .plan-rooms__no { border-color: transparent; }
 .plan-rooms li small { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+/* ---------- wybór piętra: minimalistyczny przekrój ---------- */
+.fstack { display: flex; flex-direction: column; padding-top: 4px; }
+.fl { display: grid; grid-template-columns: 28px 1fr 70px; align-items: center; gap: 14px; height: clamp(26px, calc((100svh - 380px) / 14), 40px); padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer;
+  opacity: 0; transform: translateY(8px); animation: flIn .5s var(--ease) forwards; animation-delay: calc(var(--i) * 30ms); }
+@keyframes flIn { to { opacity: 1; transform: none; } }
+.fl__no { font: 500 15px/1 "Archivo", sans-serif; font-stretch: 110%; text-align: right; color: rgba(22,22,22,.42); font-variant-numeric: tabular-nums; transition: color .25s; }
+.fl__slab { display: block; height: 3px; border-radius: 3px; background: rgba(22,22,22,.14); transition: height .35s var(--ease), background-color .3s; }
+.fl__info { font-size: 12px; color: var(--ink-soft); white-space: nowrap; opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .35s var(--ease); }
+.fl:hover:not(:disabled) .fl__slab, .fl.is-hover .fl__slab, .fl:focus-visible .fl__slab { height: 70%; background: var(--ink); }
+.fl:hover:not(:disabled) .fl__no, .fl.is-hover .fl__no, .fl:focus-visible .fl__no { color: var(--ink); }
+.fl:hover:not(:disabled) .fl__info, .fl.is-hover .fl__info, .fl:focus-visible .fl__info { opacity: 1; transform: none; }
+.fl:focus-visible { outline: none; }
+.fl:disabled { cursor: default; }
+.fl:disabled .fl__slab { background: repeating-linear-gradient(90deg, rgba(22,22,22,.14) 0 4px, transparent 4px 8px); }
+@media (prefers-reduced-motion: reduce) { .fl { animation: none; opacity: 1; transform: none; } }
+@media (hover: none) { .fl__info { opacity: .75; transform: none; } }
