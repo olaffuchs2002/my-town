@@ -29,14 +29,15 @@
   var name = label(d);
   var ok = d.status === 'dostępne';
   document.title = 'Apartament ' + name + ', wieża ' + d.wieza + ', piętro ' + d.pietro + ' | MY-TOWN Rzeszów';
-  $('[data-apt-eyebrow]').textContent = 'Wieża ' + d.wieza + ' · piętro ' + d.pietro;
+  var fl = d.poziomy || d.pietro;
+  $('[data-apt-eyebrow]').textContent = 'Wieża ' + d.wieza + ' · ' + (d.poziomy ? 'piętra ' : 'piętro ') + fl;
   $('[data-apt-title]').innerHTML = '<span>Apartament</span> ' + name;
   var crumb = $('[data-apt-crumb]'); crumb.textContent = 'Wieża ' + d.wieza; crumb.href = 'apartamenty.html#wieza-' + d.wieza;
   $('[data-apt-status]').innerHTML = '<span class="status status--' + (ok ? 'dostepne' : 'zarezerwowane') + '">' + (ok ? 'Dostępny' : 'Zarezerwowany') + '</span>';
 
   var facts = [
     ['Wieża', d.wieza],
-    ['Piętro', d.pietro],
+    [d.poziomy ? 'Piętra' : 'Piętro', fl],
     ['Pokoje', d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi')],
     ['Metraż', m2f.format(d.m2) + ' m²']
   ];
@@ -77,7 +78,7 @@
     var fit = function () { fbox.style.right = 'auto'; fbox.style.bottom = 'auto'; fbox.style.transformOrigin = '0 0'; fbox.style.transition = 'none'; fbox.style.left = '0'; fbox.style.top = '0'; fitBox(fbox, fig.offsetWidth, fig.offsetHeight, view); };
     fit(); window.addEventListener('resize', fit);
   }
-  $('[data-apt-caption]').textContent = 'Wieża ' + d.wieza + ' · piętro ' + d.pietro;
+  $('[data-apt-caption]').textContent = 'Wieża ' + d.wieza + ' · ' + (d.poziomy ? 'piętra ' : 'piętro ') + fl;
 
   /* floor plan cut from the flat's PDF card (data/rzuty.js, tools/karty.py) */
   var R = (window.RZUTY || {})[d.id], ps = $('[data-plan]');
