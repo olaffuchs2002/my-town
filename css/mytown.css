@@ -1416,7 +1416,7 @@ html:not(.lenis) { scroll-behavior: smooth; }
 
 /* ---------- wybór piętra: minimalistyczny przekrój ---------- */
 .fstack { display: flex; flex-direction: column; padding-top: 4px; }
-.fl { display: grid; grid-template-columns: 28px 1fr 70px; align-items: center; gap: 14px; height: clamp(26px, calc((100svh - 380px) / 14), 40px); padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer;
+.fl { display: grid; grid-template-columns: 28px 1fr 70px; align-items: center; gap: 14px; height: clamp(22px, calc((100svh - 470px) / 14), 38px); padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer;
   opacity: 0; transform: translateY(8px); animation: flIn .5s var(--ease) forwards; animation-delay: calc(var(--i) * 30ms); }
 @keyframes flIn { to { opacity: 1; transform: none; } }
 .fl__no { font: 500 15px/1 "Archivo", sans-serif; font-stretch: 110%; text-align: right; color: rgba(22,22,22,.42); font-variant-numeric: tabular-nums; transition: color .25s; }
@@ -1430,3 +1430,12 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .fl:disabled .fl__slab { background: repeating-linear-gradient(90deg, rgba(22,22,22,.14) 0 4px, transparent 4px 8px); }
 @media (prefers-reduced-motion: reduce) { .fl { animation: none; opacity: 1; transform: none; } }
 @media (hover: none) { .fl__info { opacity: .75; transform: none; } }
+/* licznik piętra jak w windzie */
+.fctr { margin: 2px 0 14px; }
+.fctr__num { display: flex; align-items: flex-start; height: 1em; overflow: hidden; font: 500 72px/72px "Archivo", sans-serif; font-stretch: 112%; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fctr__col { display: flex; flex-direction: column; transition: transform .6s cubic-bezier(.65, 0, .2, 1); }
+.fctr__col span { display: block; height: 1em; line-height: 1em; }
+.fctr__sub { margin: 8px 0 0; min-height: 20px; font-size: 14px; color: var(--ink-soft); }
+@media (max-height: 800px) and (min-width: 1000px) { .fctr__num { font-size: 52px; } .fctr { margin-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) { .fctr__col { transition: none; } }
+@media (hover: hover) { .fl__info { display: none; } }
