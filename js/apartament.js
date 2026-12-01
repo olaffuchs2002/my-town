@@ -86,15 +86,17 @@
     pimg.src = R.plan; pimg.width = R.w; pimg.height = R.h;
     pimg.alt = 'Rzut apartamentu ' + name + ': ' + R.pomieszczenia.map(function (r) { return r[0].toLowerCase(); }).join(', ');
     $('[data-plan-h]').textContent = 'Układ apartamentu ' + name;
-    $('[data-plan-rooms]').innerHTML = R.pomieszczenia.map(function (r, n) {
-      return '<li><span class="plan-rooms__no">' + (n + 1) + '</span><span>' + r[0] + '</span><b>' + m2f.format(r[1]) + ' m²</b></li>';
+    /* loggias and terraces are listed after the total on the card, unnumbered */
+    var no = 0;
+    $('[data-plan-rooms]').innerHTML = R.pomieszczenia.map(function (r) {
+      var out = !!r[2];
+      return '<li' + (out ? ' class="is-out"' : '') + '><span class="plan-rooms__no">' + (out ? '' : ++no) + '</span><span>' + r[0] + (out ? ' <small>poza powierzchnią użytkową</small>' : '') + '</span><b>' + m2f.format(r[1]) + ' m²</b></li>';
     }).join('');
     $('[data-plan-total]').textContent = m2f.format(R.razem || d.m2) + ' m²';
-    /* 3 m scale bar, as a share of the plan's width */
-    var draw = $('[data-plan-draw]'); draw.style.setProperty('--m', (100 / R.mpp / R.w) + '%'); draw.style.setProperty('--ar', R.w / R.h);
+    $('[data-plan-draw]').style.setProperty('--ar', R.w / R.h);
     var key = $('[data-plan-key]');
     key.src = R.pietroPlan; key.alt = 'Rzut piętra ' + d.pietro + ' z zaznaczonym apartamentem ' + name;
-    $('[data-plan-key-cap]').textContent = 'Położenie na piętrze ' + d.pietro;
+    $('[data-plan-key-cap]').textContent = /–/.test(R.poziom || '') ? 'Położenie na piętrach ' + R.poziom : 'Położenie na piętrze ' + d.pietro;
     ps.hidden = false;
   }
 

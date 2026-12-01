@@ -1393,16 +1393,11 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .plan-sec { padding: var(--sec) 0 calc(var(--sec) * .6); background: var(--paper); }
 .plan-sec__grid { display: grid; gap: var(--gap); align-items: start; }
 @media (min-width: 1000px) { .plan-sec__grid { grid-template-columns: 1.25fr 1fr; gap: 24px; } }
-.plan-sec__plan { position: relative; margin: 0; padding: clamp(28px, 5vw, 72px) clamp(24px, 5vw, 72px) clamp(64px, 6vw, 88px); background: var(--paper-2); border-radius: var(--r-xl); }
+.plan-sec__plan { position: relative; margin: 0; padding: clamp(28px, 5vw, 72px) clamp(24px, 5vw, 72px); background: var(--paper-2); border-radius: var(--r-xl); }
 .plan-sec__draw { position: relative; width: min(100%, 66svh * var(--ar, 1)); margin: 0 auto; }
 .plan-sec__plan img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-.plan-sec__scale { position: absolute; left: 0; right: 0; top: calc(100% + clamp(20px, 2.4vw, 32px)); height: 26px; font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.plan-sec__scale span { position: absolute; left: 0; top: 0; display: flex; width: calc(var(--m, 10%) * 3); height: 5px; border: 1px solid var(--ink); }
-.plan-sec__scale i { flex: 1; } .plan-sec__scale i:nth-child(odd) { background: var(--ink); }
-.plan-sec__scale b { position: absolute; top: 10px; font-weight: 400; transform: translateX(-50%); }
-.plan-sec__scale b:nth-of-type(1) { left: 0; transform: none; } .plan-sec__scale b:nth-of-type(2) { left: var(--m); } .plan-sec__scale b:nth-of-type(3) { left: calc(var(--m) * 2); } .plan-sec__scale b:nth-of-type(4) { left: calc(var(--m) * 3); transform: translateX(-12%); }
 .plan-sec__side { padding: clamp(28px, 3vw, 44px); background: var(--paper-2); border-radius: var(--r-xl); display: flex; flex-direction: column; }
-@media (min-width: 1000px) { .plan-sec__side { position: sticky; top: 104px; } }
+@media (min-width: 1000px) { .plan-sec__plan { position: sticky; top: 104px; } }
 .plan-sec__side .h2 { font-size: clamp(30px, 2.6vw, 42px); margin-top: 6px; }
 .plan-rooms { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 6px; }
 .plan-rooms li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 14px; padding: 14px 18px; background: #fff; border-radius: var(--r-md); font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -1415,3 +1410,6 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .plan-key figcaption { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; }
 .plan-key img { display: block; width: 100%; height: auto; }
 .plan-sec__note { margin: 18px 4px 0; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.plan-rooms li.is-out { background: transparent; border: 1px dashed rgba(22,22,22,.18); }
+.plan-rooms li.is-out .plan-rooms__no { border-color: transparent; }
+.plan-rooms li small { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
