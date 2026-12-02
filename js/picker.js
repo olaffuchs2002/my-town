@@ -14,6 +14,8 @@
   var viewImg = stage.querySelector('[data-view-img]');
   var svgV = stage.querySelector('[data-svg-view]');
   var tip = stage.querySelector('[data-picker-tip]');
+  var planLayer = stage.querySelector('[data-layer="plan"]'), planBox = stage.querySelector('[data-plan-box]');
+  var planImg = stage.querySelector('[data-plan-img]'), planSvg = stage.querySelector('[data-plan-svg]'), PL = window.PIETRA || {};
   var back = stage.querySelector('[data-picker-back]');
   var body = document.querySelector('[data-picker-body]');
   var steps = document.querySelectorAll('[data-step]');
@@ -234,12 +236,14 @@
     }
 
     if (!t) {
+      stage.classList.remove('is-plan'); planLayer.setAttribute('aria-hidden', 'true');
       setSteps(1);
       body.innerHTML = '';
       return;
     }
     var floors = Object.keys(W.views[W.towerView[t]].towers[t].floors).map(Number).sort(function (a, b) { return b - a; });
     if (f == null) {
+      stage.classList.remove('is-plan'); planLayer.setAttribute('aria-hidden', 'true');
       setSteps(2);
       /* floor tiles, top floor first: number, free flats, price from and a bar of how much is still free */
       var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p><p class="ft-hint">' + (finePointer ? 'Najedź na piętro – podświetli się na zdjęciu' : 'Wybierz piętro – zobaczysz jego lokale') + '</p><div class="ftiles">';
@@ -260,11 +264,62 @@
     var list = units(t, f).sort(function (a, b) { return a.nr - b.nr; });
     var rows = list.map(function (d) {
       var label = d.wieza + ' ' + String(d.nr).padStart(3, '0'), ok = d.status === 'dostępne';
-      return '<li class="' + (ok ? '' : 'is-res') + '"><span class="pu__no">' + label + '</span><span>' + d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi') + '</span><span>' + m2f.format(d.m2) + ' m²</span><span class="pu__price"' + (d.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(d.cena) + ' zł</span>' +
+      return '<li class="' + (ok ? '' : 'is-res') + '" data-unit="' + d.id + '"><span class="pu__no">' + label + '</span><span>' + d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi') + '</span><span>' + m2f.format(d.m2) + ' m²</span><span class="pu__price"' + (d.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(d.cena) + ' zł</span>' +
         '<a href="apartament.html?lokal=' + d.id + '">' + (ok ? 'Karta lokalu' : 'Rezerwacja') + '</a></li>';
     }).join('');
-    body.innerHTML = '<p class="picker__label"><button type="button" class="picker__up" data-floor-up>← Piętra</button> Wieża ' + t + ' · piętro ' + f + ' · ' + list.length + ' ' + plural(list.length, 'lokal', 'lokale', 'lokali') + '</p><ul class="picker__units">' + rows + '</ul>';
+    var hasPlan = drawPlan(t, f, list);
+    body.innerHTML = '<p class="picker__label"><button type="button" class="picker__up" data-floor-up>← Piętra</button> Wieża ' + t + ' · piętro ' + f + ' · ' + list.length + ' ' + plural(list.length, 'lokal', 'lokale', 'lokali') + '</p>' +
+      (hasPlan ? '<p class="ft-hint">' + (finePointer ? 'Najedź na mieszkanie na rzucie lub na liście' : 'Dotknij mieszkania na rzucie, aby otworzyć kartę') + '</p>' : '') + '<ul class="picker__units">' + rows + '</ul>';
   }
+
+  /* ---------------- step 3: floor plan with clickable flats (data/pietra.js, tools/rzuty_pieter.py) ---------------- */
+  function unitLabel(d) { return d.wieza + ' ' + String(d.nr).padStart(3, '0'); }
+  function fitPlan() {
+    var P = planBox._p; if (!P) return;
+    var W0 = planLayer.clientWidth, H0 = planLayer.clientHeight, padX = Math.max(24, W0 * .06), padTop = Math.max(24, H0 * .07), padBot = Math.max(64, H0 * .12);
+    var k = Math.min((W0 - 2 * padX) / P.w, (H0 - padTop - padBot) / P.h);
+    planBox.style.width = P.w * k + 'px'; planBox.style.height = P.h * k + 'px';
+    planBox.style.left = (W0 - P.w * k) / 2 + 'px'; planBox.style.top = padTop + (H0 - padTop - padBot - P.h * k) / 2 + 'px';
+  }
+  function drawPlan(t, f, list) {
+    var P = PL[t] && PL[t][f];
+    stage.classList.toggle('is-plan', !!P);
+    planLayer.setAttribute('aria-hidden', P ? 'false' : 'true');
+    if (!P) return false;
+    planBox._p = P;
+    planImg.src = P.img; planImg.alt = 'Rzut piętra ' + f + ' wieży ' + t;
+    planSvg.setAttribute('viewBox', '0 0 ' + P.w + ' ' + P.h);
+    planSvg.innerHTML = '';
+    list.forEach(function (d) {
+      if (!P.flats[d.id]) return;
+      planSvg.appendChild(el('polygon', { points: P.flats[d.id], class: 'pp-flat' + (d.status === 'dostępne' ? '' : ' is-res'), 'data-unit': d.id }));
+    });
+    stage.querySelector('[data-plan-cap]').textContent = 'Wieża ' + t + ' · ' + (list[0] && list[0].poziomy ? 'piętra ' + list[0].poziomy : 'piętro ' + f);
+    fitPlan();
+    return true;
+  }
+  function unitHover(id) {
+    planSvg.querySelectorAll('.pp-flat').forEach(function (p) { p.classList.toggle('is-hover', p.getAttribute('data-unit') === id); });
+    body.querySelectorAll('[data-unit]').forEach(function (li) { li.classList.toggle('is-hover', li.getAttribute('data-unit') === id); });
+  }
+  function unitTip(d) {
+    var ok = d.status === 'dostępne';
+    return '<b>Apartament ' + unitLabel(d) + '</b><span>' + d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi') + ' · ' + m2f.format(d.m2) + ' m²</span>' +
+      '<span>' + (ok ? zl.format(d.cena) + ' zł' : 'Rezerwacja') + '</span><em>Kliknij, aby zobaczyć kartę</em>';
+  }
+  planSvg.addEventListener('pointermove', function (e) {
+    var p = e.target.closest('.pp-flat');
+    if (!p) { unitHover(null); hideTip(); return; }
+    var d = M.filter(function (x) { return x.id === p.getAttribute('data-unit'); })[0];
+    unitHover(d.id);
+    if (finePointer) showTip(unitTip(d), e);
+  });
+  planSvg.addEventListener('pointerleave', function () { unitHover(null); hideTip(); });
+  planSvg.addEventListener('click', function (e) {
+    var p = e.target.closest('.pp-flat');
+    if (p) location.href = 'apartament.html?lokal=' + p.getAttribute('data-unit');
+  });
+  window.addEventListener('resize', fitPlan);
   function pickTower(t) { if (t) { hovered = t; aHole.setAttribute('points', W.aerial.towers[t].outline); } state.tower = t; state.floor = null; render(); }
   function pickFloor(f) { state.floor = f; render(); }
 
@@ -325,6 +380,12 @@
     showFloor(fb ? +lit : null);
   });
 
+  body.addEventListener('mouseover', function (e) {
+    if (!stage.classList.contains('is-plan')) return;
+    var li = e.target.closest('li[data-unit]');
+    unitHover(li ? li.getAttribute('data-unit') : null);
+  });
+  body.addEventListener('mouseleave', function () { if (stage.classList.contains('is-plan')) unitHover(null); });
   body.addEventListener('mouseleave', function () { if (vGroup) { clearHover(svgV); showFloor(null); } });
 
   window.addEventListener('resize', function () { if (shownTower) fitView(viewBox, viewLayer, W.views[W.towerView[shownTower]]); });
