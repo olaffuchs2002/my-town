@@ -17,6 +17,9 @@
   var planLayer = stage.querySelector('[data-layer="plan"]'), planBox = stage.querySelector('[data-plan-box]');
   var planImg = stage.querySelector('[data-plan-img]'), planSvg = stage.querySelector('[data-plan-svg]'), PL = window.PIETRA || {};
   var back = stage.querySelector('[data-picker-back]');
+  /* rzut 3D piętra (rzut-3d/tools/do_strony.py -> 3d/pietro-{F}.html); piętra bez modelu pokazują tylko 2D */
+  var P3D = window.PIETRA3D || {};
+  var modeBox = stage.querySelector('[data-plan-mode]'), box3d = stage.querySelector('[data-plan-3d]'), frame3d = null, frameKey = null;
   var body = document.querySelector('[data-picker-body]');
   var steps = document.querySelectorAll('[data-step]');
   var zl = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
@@ -236,14 +239,14 @@
     }
 
     if (!t) {
-      stage.classList.remove('is-plan'); planLayer.setAttribute('aria-hidden', 'true');
+      stage.classList.remove('is-plan', 'is-3d'); planLayer.setAttribute('aria-hidden', 'true'); if (box3d) box3d.hidden = true;
       setSteps(1);
       body.innerHTML = '';
       return;
     }
     var floors = Object.keys(W.views[W.towerView[t]].towers[t].floors).map(Number).sort(function (a, b) { return b - a; });
     if (f == null) {
-      stage.classList.remove('is-plan'); planLayer.setAttribute('aria-hidden', 'true');
+      stage.classList.remove('is-plan', 'is-3d'); planLayer.setAttribute('aria-hidden', 'true'); if (box3d) box3d.hidden = true;
       setSteps(2);
       /* floor tiles, top floor first: number, free flats, price from and a bar of how much is still free */
       var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p><p class="ft-hint">' + (finePointer ? 'Najedź na piętro – podświetli się na zdjęciu' : 'Wybierz piętro – zobaczysz jego lokale') + '</p><div class="ftiles">';
@@ -281,8 +284,40 @@
     planBox.style.width = P.w * k + 'px'; planBox.style.height = P.h * k + 'px';
     planBox.style.left = (W0 - P.w * k) / 2 + 'px'; planBox.style.top = padTop + (H0 - padTop - padBot - P.h * k) / 2 + 'px';
   }
+  /* przełącznik 2D / 3D w warstwie rzutu */
+  function setMode(m) {
+    var t = state.tower, f = state.floor, is3d = m === '3d' && !!(P3D[f] && P3D[f].url);
+    stage.classList.toggle('is-3d', is3d);
+    box3d.hidden = !is3d;
+    modeBox.querySelectorAll('[data-mode]').forEach(function (b) {
+      var on = b.getAttribute('data-mode') === (is3d ? '3d' : '2d');
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (!is3d) return;
+    if (frame3d && frameKey === f + t) return;
+    box3d.innerHTML = '';
+    frame3d = document.createElement('iframe');
+    frame3d.title = 'Rzut 3D piętra ' + f;
+    var u = P3D[f].url;
+    frame3d.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed&wieza=' + t;
+    frame3d.setAttribute('allow', 'fullscreen');
+    box3d.appendChild(frame3d); frameKey = f + t;
+  }
+  modeBox.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]'); if (b) setMode(b.getAttribute('data-mode'));
+  });
+  /* najechanie na lokal w 3D podświetla go na liście (i odwrotnie) */
+  window.addEventListener('message', function (e) {
+    var m = e.data || {};
+    if (!frame3d || e.source !== frame3d.contentWindow) return;
+    if (m.rzut3d === 'hover') unitHover(m.id || null, true);
+    if (m.rzut3d === 'otworz' && m.id) location.href = 'apartament.html?lokal=' + m.id;
+  });
   function drawPlan(t, f, list) {
-    var P = PL[t] && PL[t][f];
+    /* rzut 2D: wycinek wieży z rzutu architektonicznego (PDF), jeśli jest; inaczej rzut z kart */
+    var P = (P3D[f] && P3D[f].plan && P3D[f].plan[t]) || (PL[t] && PL[t][f]);
+    modeBox.hidden = !(P && P3D[f] && P3D[f].url);
+    setMode('2d');
     stage.classList.toggle('is-plan', !!P);
     planLayer.setAttribute('aria-hidden', P ? 'false' : 'true');
     if (!P) return false;
@@ -298,7 +333,8 @@
     fitPlan();
     return true;
   }
-  function unitHover(id) {
+  function unitHover(id, from3d) {
+    if (!from3d && frame3d && stage.classList.contains('is-3d')) frame3d.contentWindow.postMessage({ rzut3d: 'hover', id: id }, '*');
     planSvg.querySelectorAll('.pp-flat').forEach(function (p) { p.classList.toggle('is-hover', p.getAttribute('data-unit') === id); });
     body.querySelectorAll('[data-unit]').forEach(function (li) { li.classList.toggle('is-hover', li.getAttribute('data-unit') === id); });
   }

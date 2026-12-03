@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rzut 3D – piętro 6 | MY-TOWN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff; --panel: rgba(255,255,255,.9); --ink: #15171a; --ink-soft: #5d636b;
+    --line: rgba(20,24,30,.1); --accent: #e87400; --pill: #f1f3f5; --ok: #1f9d55;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 400 15px/1.5 Archivo, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  #scena { position: fixed; inset: 0; }
+  .panel { position: fixed; background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 10px 40px rgba(20,24,30,.08); }
+  .tytul { top: 20px; left: 20px; padding: 18px 20px 16px; width: 300px; max-height: calc(100vh - 130px); display: flex; flex-direction: column; }
+  .eyebrow { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-soft); }
+  h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 500; letter-spacing: -.01em; line-height: 1.1; }
+  .tytul > p { margin: 0 0 12px; color: var(--ink-soft); font-size: 13px; }
+  .lista { overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+  .lista h3 { margin: 10px 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .chip { font-size: 13px; padding: 6px 4px; background: var(--pill); border-radius: 12px; line-height: 1.15; }
+  .chip small { display: block; font-size: 10.5px; color: var(--ink-soft); }
+  .chip.on small { color: rgba(255,255,255,.75); }
+  .chip:hover { background: #e6e9ec; }
+  .chip.on { background: var(--ink); color: #fff; }
+  .legenda-mini { display: flex; gap: 14px; font-size: 12px; color: var(--ink-soft); margin-top: 12px; flex-wrap: wrap; }
+  .legenda-mini i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  .sterowanie { left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; padding: 8px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 32px); }
+  .sep { width: 1px; background: var(--line); margin: 4px 4px; }
+  button { font: inherit; font-size: 14px; border: 0; border-radius: 999px; padding: 10px 16px; background: transparent; color: var(--ink); cursor: pointer; transition: background .2s, color .2s; white-space: nowrap; }
+  button:hover { background: var(--pill); }
+  button.on { background: var(--ink); color: #fff; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .etykieta { font: 500 13px Archivo, sans-serif; letter-spacing: .04em; padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--ink); box-shadow: 0 4px 18px rgba(20,24,30,.14); pointer-events: auto; cursor: pointer; white-space: nowrap; transition: opacity .25s; }
+  .etykieta b { color: var(--accent); font-weight: 600; }
+  .lok { font: 500 12px Archivo, sans-serif; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.95); color: var(--ink); box-shadow: 0 3px 12px rgba(20,24,30,.16); pointer-events: auto; cursor: pointer; white-space: nowrap; transition: opacity .25s, background .2s; }
+  .lok span { color: var(--ink-soft); font-weight: 400; margin-left: 4px; }
+  .lok.on { background: var(--accent); color: #fff; }
+  .lok.on span { color: rgba(255,255,255,.85); }
+  .ukryj { opacity: 0; pointer-events: none !important; }
+  .karta { right: 20px; top: 20px; width: 320px; padding: 20px 22px; transform: translateX(calc(100% + 40px)); transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  .karta.on { transform: none; }
+  .karta .zamknij { position: absolute; right: 10px; top: 10px; width: 34px; height: 34px; padding: 0; font-size: 20px; line-height: 34px; }
+  .karta h2 { margin: 4px 0 2px; font-size: 30px; font-weight: 500; letter-spacing: -.01em; }
+  .status { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(31,157,85,.12); color: var(--ok); margin: 6px 0 12px; }
+  .fakty { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0 0 14px; }
+  .fakty dt { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+  .fakty dd { margin: 0; font-size: 16px; }
+  .pom { list-style: none; margin: 0 0 16px; padding: 12px 0 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .pom li { display: flex; justify-content: space-between; padding: 3px 0; }
+  .pom li span:last-child { color: var(--ink-soft); }
+  .cena { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); margin-bottom: 14px; }
+  .cena b { font-size: 20px; font-weight: 500; }
+  .cena small { color: var(--ink-soft); font-size: 12px; }
+  .cta { display: block; text-align: center; background: var(--ink); color: #fff; text-decoration: none; border-radius: 999px; padding: 12px 16px; font-size: 14px; }
+  .cta:hover { background: #000; }
+  .panel { z-index: 10; }
+  /* tryb osadzony na stronie (rzut piętra -> przycisk 3D): bez panelu tytułowego i wyboru budynków */
+  .embed .tytul, .embed [data-widok], .embed .sep { display: none; }
+  .wczyt { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink-soft); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+  @media (max-width: 760px) {
+    .tytul { left: 12px; right: 12px; top: 12px; width: auto; padding: 14px 16px; max-height: 38vh; }
+    h1 { font-size: 21px; }
+    .tytul > p { display: none; }
+    .karta { left: 12px; right: 12px; top: auto; bottom: 84px; width: auto; max-height: 60vh; overflow-y: auto; transform: translateY(calc(100% + 120px)); }
+    .sterowanie { bottom: 12px; left: 12px; right: 12px; transform: none; max-width: none; border-radius: 18px; gap: 2px; }
+    button { padding: 8px 12px; font-size: 13px; }
+    .sep { display: none; }
+  }
+  /* na stronie: tylko model (przełącznik 2D/3D jest na stronie); bez etykiet, paska i karty */
+  .embed .sterowanie, .embed .lok, .embed .etykieta, .embed .karta { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wczyt" id="wczyt">Wczytywanie modelu…</div>
+<div id="scena"></div>
+
+<div class="panel tytul">
+  <div class="eyebrow">MY-TOWN · Europa</div>
+  <h1>Rzut 3D – poziom +6</h1>
+  <p>Wybierz mieszkanie z listy albo kliknij je w modelu. Przeciągnij, aby obrócić, kółkiem przybliż.</p>
+  <div class="lista" id="lista"></div>
+  <div class="legenda-mini">
+    <span><i style="background:#f3f4f5;border:1px solid #d5d9de"></i>Mieszkania w ofercie</span>
+    <span><i style="background:#b9bfc6"></i>Części wspólne i inne lokale</span>
+  </div>
+</div>
+
+<aside class="panel karta" id="karta" aria-live="polite">
+  <button class="zamknij" id="zamknij" aria-label="Zamknij">×</button>
+  <div class="eyebrow" id="kEye"></div>
+  <h2 id="kTyt"></h2>
+  <span class="status" id="kStat">Dostępne</span>
+  <dl class="fakty" id="kFakty"></dl>
+  <ul class="pom" id="kPom"></ul>
+  <div class="cena" id="kCena"></div>
+  <a class="cta" id="kLink" target="_blank" rel="noopener">Karta mieszkania na stronie →</a>
+</aside>
+
+<div class="panel sterowanie" id="ster">
+  <button data-widok="all" class="on">Cała kondygnacja</button>
+  <button data-widok="0">Budynek A</button>
+  <button data-widok="1">Budynek B</button>
+  <button data-widok="2">Budynek C</button>
+  <span class="sep"></span>
+  <button id="bGora">Z góry</button>
+  <button id="bSciany">Niskie ściany</button>
+  <button id="bMeble" class="on">Meble</button>
+  <button id="bRzut" title="Podłóż oryginalny rzut PDF pod model">Rzut PDF</button>
+</div>
+
+<script src="pietro-6.js?v=2612031201"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const D = window.RZUT;
+const H = 2.7, SLAB = 0.3;
+const Q = new URLSearchParams(location.search);
+const EMBED = Q.has('embed');                       // osadzony na stronie MY-TOWN (iframe w rzucie piętra)
+if (EMBED) document.documentElement.classList.add('embed');
+const STRONA = EMBED ? '../apartament.html?lokal=' : 'https://olaffuchs2002.github.io/my-town/apartament.html?lokal=';
+const LEFT = EMBED ? 0 : 330;
+const BUD = ['A', 'B', 'C'];
+
+// ---------- renderer / scena ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.getElementById('scena').appendChild(renderer.domElement);
+
+const lab = new CSS2DRenderer();
+lab.setSize(innerWidth, innerHeight);
+Object.assign(lab.domElement.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: 5 });
+document.body.appendChild(lab.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.3, 3000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.minDistance = 4;
+controls.maxDistance = 900;
+controls.screenSpacePanning = false;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe3e8, 1.35));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-40, 90, 55);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 45, bottom: -45, near: 1, far: 260 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
+scene.add(sun);
+
+// ---------- geometria: pomocnicze ----------
+const [bx0, by0, bx1, by1] = D.bbox;
+const toShape = (p) => {
+  const s = new THREE.Shape(p.o.map(([x, y]) => new THREE.Vector2(x, -y)));
+  for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, -y))));
+  return s;
+};
+function prism(polys, y0, y1) {
+  const g = new THREE.ExtrudeGeometry(polys.map(toShape), { depth: Math.max(y1 - y0, 0.001), bevelEnabled: false, curveSegments: 1 });
+  g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
+  return g;
+}
+const poly = (pts) => [{ o: pts, h: [] }];
+function planUV(g) {
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    uv[2 * i] = (p.getX(i) - bx0) / (bx1 - bx0);
+    uv[2 * i + 1] = 1 - (p.getZ(i) - by0) / (by1 - by0);
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+function mesh(g, mat, cast = true, recv = true) {
+  const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = recv; return m;
+}
+function edges(g, color = 0x1c1f24, opacity = .35) {
+  return new THREE.LineSegments(new THREE.EdgesGeometry(g, 25), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+function mergeGroups(gs) {
+  // scalanie z zachowaniem grup (0 = podstawy, 1 = boki)
+  const parts = gs.map(g => g.index ? g.toNonIndexed() : g);
+  const caps = [], sides = [];
+  for (const g of parts) for (const gr of g.groups) {
+    const sub = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal']) {
+      const a = g.attributes[k];
+      sub.setAttribute(k, new THREE.BufferAttribute(a.array.slice(gr.start * 3, (gr.start + gr.count) * 3), 3));
+    }
+    (gr.materialIndex === 0 ? caps : sides).push(sub);
+  }
+  return mergeGeometries([mergeGeometries(caps), mergeGeometries(sides)], true);
+}
+
+// ---------- materiały ----------
+const tex = new THREE.TextureLoader().load(D.tekstura);
+tex.colorSpace = THREE.SRGBColorSpace;
+tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const texRzut = new THREE.TextureLoader().load(D.rzut);
+texRzut.colorSpace = THREE.SRGBColorSpace;
+texRzut.anisotropy = tex.anisotropy;
+const std = (color, roughness = .85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+const MAT = {
+  slab: std(0xf4f5f6, .95),
+  wallTop: std(0x2b2e33, .8),
+  wall: std(0xfbfbfa, .92),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xa9cde9, roughness: .05, transparent: true, opacity: .36, envMapIntensity: 1.2, depthWrite: false }),
+  floorGrey: std(0xb9bfc6, .95, { map: tex }),
+  ceramic: std(0xfafbfc, .18),
+  ceramicIn: std(0xdfe6ec, .25),
+  wood: std(0xb79c7e, .7),
+  woodDark: std(0x6f5f50, .7),
+  cabinet: std(0xeef0f2, .55),
+  stone: std(0x4b5057, .45),
+  worktop: std(0xe2e5e8, .35),
+  black: std(0x17191c, .3, { metalness: .2 }),
+  steel: std(0xb9c0c7, .3, { metalness: .6 }),
+  fabric: std(0x8e959d, .95),
+  fabricLight: std(0xb7bec6, .95),
+  linen: std(0xf3f5f7, .95),
+  duvet: std(0xd6dde4, .95),
+  wardrobe: std(0xe7e9ec, .6),
+  grey: std(0xc4c9cf, .9),
+};
+const GREY = MAT.grey;
+
+// ---------- model ----------
+const model = new THREE.Group(); scene.add(model);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 500), new THREE.ShadowMaterial({ opacity: .12 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -SLAB - 0.01; ground.receiveShadow = true;
+scene.add(ground);
+
+model.add(mesh(prism(D.podloga, -SLAB, 0), [MAT.slab, MAT.slab]));
+// posadzka: części szare
+const gGrey = planUV(prism(D.podloga, -0.01, 0.002));
+model.add(mesh(gGrey, [MAT.floorGrey, MAT.slab], false, true));
+
+// posadzka mieszkań (osobna siatka na lokal — do wyboru)
+const flats = {};
+for (const L of D.lokale) {
+  const g = planUV(new THREE.ShapeGeometry(L.polys.map(toShape)));
+  g.rotateX(-Math.PI / 2); g.translate(0, 0.006, 0); planUV(g);
+  const mat = std(0xffffff, .9, { map: tex });
+  const m = mesh(g, mat, false, true);
+  m.userData.id = L.id;
+  model.add(m);
+  // obrys do podświetlenia
+  const outline = new THREE.Group();
+  for (const p of L.polys) {
+    const pts = p.o.map(([x, y]) => new THREE.Vector3(x, 0.03, y)); pts.push(pts[0].clone());
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xe87400 }));
+    outline.add(ln);
+  }
+  outline.visible = false; model.add(outline);
+  g.computeBoundingBox();
+  const bb = g.boundingBox, c = new THREE.Vector3(); bb.getCenter(c);
+  flats[L.id] = { mesh: m, mat, outline, box: bb, center: c, dane: D.dane[L.id] };
+}
+
+// ściany
+const walls = new THREE.Group(); model.add(walls);
+const gWall = prism(D.sciany, 0, H);
+walls.add(mesh(gWall, [MAT.wallTop, MAT.wall]));
+walls.add(edges(gWall, 0x1c1f24, .18));
+const sills = [], lintels = [], panes = [];
+for (const o of D.szklo) {
+  const hp = Math.min(Math.max(o.hp, 0), 1.2), top = Math.min(hp + o.wh, H - 0.05);
+  if (hp > 0.02) sills.push(prism([o], 0, hp));
+  lintels.push(prism([o], top, H));
+  panes.push(prism([o], hp, top));
+}
+if (sills.length) walls.add(mesh(mergeGroups(sills), [MAT.wall, MAT.wall]));
+walls.add(mesh(mergeGroups(lintels), [MAT.wallTop, MAT.wall]));
+const paneMesh = mesh(mergeGroups(panes), MAT.glass, false, false); paneMesh.renderOrder = 2; walls.add(paneMesh);
+const gRail = prism(D.balustrady, 0, 1.05);
+const railMesh = mesh(gRail, MAT.glass, false, false); railMesh.renderOrder = 2; model.add(railMesh);
+model.add(edges(gRail, 0x6f8fa8, .5));
+model.add(mesh(prism(D.attyki, -SLAB, 1.1), [MAT.wallTop, MAT.wall]));
+
+// ---------- meble i armatura ----------
+const furn = new THREE.Group(); model.add(furn);
+const tall = new THREE.Group(); walls.add(tall);          // wysokie (szafy) skalowane razem ze ścianami
+const deg = Math.PI / 180;
+// lokalny układ prostokąta: środek s, wymiary r=[w,d], kąt k (obraz)
+function frame(s, k) { const g = new THREE.Group(); g.position.set(s[0], 0, s[1]); g.rotation.y = -k * deg; return g; }
+function toLocal(s, k, p) {  // punkt rzutu -> lokalne (x wzdłuż w, z wzdłuż d)
+  const dx = p[0] - s[0], dz = p[1] - s[1], a = k * deg;
+  return [dx * Math.cos(a) + dz * Math.sin(a), -dx * Math.sin(a) + dz * Math.cos(a)];
+}
+function box(par, w, h, d, mat, x, y, z, round = 0) {
+  const g = round ? new RoundedBoxGeometry(w, h, d, 2, Math.min(round, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d);
+  const m = mesh(g, mat); m.position.set(x, y + h / 2, z); par.add(m); return m;
+}
+function ext(par, pts, y0, y1, mat) { const m = mesh(prism(poly(pts), y0, y1), mat); par.add(m); return m; }
+function legs(par, w, d, h, mat, inset = .05, t = .04) {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(par, t, h, t, mat, sx * (w / 2 - inset), 0, sz * (d / 2 - inset));
+}
+const pillowLike = (c) => c.a > 0.09 && c.a < 0.27 && Math.max(...c.r) > 0.38 && Math.max(...c.r) < 0.7;
+const chairLike = (c) => !c.n && c.a > 0.045 && c.a < 0.14;
+
+const B = {
+  lozko(o, M, root) {
+    const f = frame(o.s, o.k); root.add(f);
+    const pil = o.c.filter(pillowLike);
+    const main = o.c.filter(c => c.a > 1.0).sort((a, b) => b.a - a.a)[0];
+    // prostokąt materaca w układzie lokalnym: komórka główna + poduszki
+    const pts = [...(main ? main.p : o.o), ...pil.flatMap(c => c.p)].map(p => toLocal(o.s, o.k, p));
+    const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, W = x1 - x0, Dd = z1 - z0;
+    const hc = pil.map(c => toLocal(o.s, o.k, c.s));
+    let hx = 0, hz = 0; for (const p of hc) { hx += p[0] - cx; hz += p[1] - cz; }
+    const alongX = pil.length ? Math.abs(hx) > Math.abs(hz) : W > Dd;   // oś długości łóżka
+    const sgn = pil.length ? Math.sign(alongX ? hx : hz) || 1 : 1;
+    box(f, W, .3, Dd, M(MAT.woodDark), cx, 0, cz, .02);
+    box(f, W - .06, .22, Dd - .06, M(MAT.linen), cx, .3, cz, .05);
+    // kołdra od strony nóg
+    const len = alongX ? W : Dd, cov = len * .66;
+    if (alongX) box(f, cov, .06, Dd - .02, M(MAT.duvet), cx - sgn * (len - cov) / 2, .5, cz, .03);
+    else box(f, W - .02, .06, cov, M(MAT.duvet), cx, .5, cz - sgn * (len - cov) / 2, .03);
+    for (const c of pil) {
+      const p = toLocal(o.s, o.k, c.s), a = (c.k - o.k) * deg;
+      const m = box(f, c.r[0] * .92, .13, c.r[1] * .92, M(MAT.linen), p[0], .5, p[1], .05); m.rotation.y = -a;
+    }
+    // wezgłowie
+    if (alongX) box(f, .08, 1.0, Dd + .08, M(MAT.fabricLight), cx + sgn * (W / 2 + .04), 0, cz, .02);
+    else box(f, W + .08, 1.0, .08, M(MAT.fabricLight), cx, 0, cz + sgn * (Dd / 2 + .04), .02);
+    // szafki nocne: małe komórki poza materacem
+    for (const c of o.c) {
+      if (c.a < 0.05 || c.a > 0.3 || pillowLike(c) || c.n) continue;
+      const p = toLocal(o.s, o.k, c.s);
+      if (p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1) continue;
+      ext(root, c.p, 0, .5, M(MAT.wood));
+    }
+  },
+  sofa(o, M, root) {
+    const f = frame(o.s, o.k); root.add(f);
+    const [w, d] = o.r, alongX = w >= d, L = Math.max(w, d), S = Math.min(w, d);
+    const cush = o.c.filter(c => c.a > 0.15 && c.a < 0.6);
+    let off = 0; for (const c of cush) { const p = toLocal(o.s, o.k, c.s); off += alongX ? p[1] : p[0]; }
+    const back = -(Math.sign(off) || 1);           // oparcie po przeciwnej stronie niż siedziska
+    const B_ = (lx, h, sz, y, px, pz, mat, r) => alongX ? box(f, lx, h, sz, mat, px, y, pz, r) : box(f, sz, h, lx, mat, pz, y, px, r);
+    B_(L, .22, S, .08, 0, 0, M(MAT.fabric), .03);
+    for (const c of cush) {
+      const p = toLocal(o.s, o.k, c.s);
+      const m = box(f, c.r[0] * .96, .14, c.r[1] * .96, M(MAT.fabricLight), p[0], .3, p[1], .05); m.rotation.y = -(c.k - o.k) * deg;
+    }
+    if (!cush.length) B_(L - .3, .14, S - .2, .3, 0, back * -.1, M(MAT.fabricLight), .05);
+    B_(L, .5, .2, .3, 0, back * (S / 2 - .1), M(MAT.fabric), .06);
+    for (const e of [-1, 1]) B_(.16, .3, S, .3, e * (L / 2 - .08), 0, M(MAT.fabric), .05);
+  },
+  stol(o, M, root) {
+    const tab = o.c.filter(c => !c.n && c.a > 0.25).sort((a, b) => b.a - a.a)[0];
+    const chairs = o.c.filter(chairLike);
+    const T = tab ? { s: tab.s, r: tab.r, k: tab.k, p: tab.p } : { s: o.s, r: o.r, k: o.k, p: o.o };
+    const tf = frame(T.s, T.k); root.add(tf);
+    ext(root, T.p, .72, .76, M(MAT.wood));
+    legs(tf, T.r[0], T.r[1], .72, M(MAT.woodDark));
+    for (const c of chairs) {
+      const cf = frame(c.s, c.k); root.add(cf);
+      const [w, d] = c.r;
+      box(cf, w * .9, .05, d * .9, M(MAT.fabric), 0, .43, 0, .015);
+      legs(cf, w * .9, d * .9, .43, M(MAT.black), .03, .025);
+      // oparcie po stronie dalszej od stołu
+      const p = toLocal(c.s, c.k, T.s), ax = Math.abs(p[0]) > Math.abs(p[1]);
+      if (ax) box(cf, .04, .45, d * .85, M(MAT.fabric), -Math.sign(p[0]) * (w * .45 - .02), .48, 0, .015);
+      else box(cf, w * .85, .45, .04, M(MAT.fabric), 0, .48, -Math.sign(p[1]) * (d * .45 - .02), .015);
+    }
+  },
+  stolik(o, M, root) {
+    const f = frame(o.s, o.k); root.add(f);
+    ext(root, o.o, .38, .42, M(MAT.wood));
+    legs(f, o.r[0], o.r[1], .38, M(MAT.woodDark));
+  },
+  kuchnia(o, M, root) {
+    ext(root, o.o, 0, .1, M(MAT.stone));
+    ext(root, o.o, .1, .86, M(MAT.cabinet));
+    ext(root, o.o, .86, .9, M(MAT.worktop));
+    for (const c of o.c) {
+      if (c.a < 0.03) ext(root, c.p, .9, .905, M(MAT.black));            // płyta / palniki
+      else if (c.a < 0.16 && c.n) ext(root, c.p, .9, .903, M(MAT.steel)); // zlew
+    }
+  },
+  szafa(o, M) { const m = ext(tall, o.o, 0, 2.2, M(MAT.wardrobe)); tall.add(edges(m.geometry, 0x8d939a, .4)); },
+  tv(o, M, root) {
+    const f = frame(o.s, o.k); root.add(f);
+    const [w, d] = o.r;
+    if (w >= d) box(f, w, .6, .04, M(MAT.black), 0, 1.0, 0, .01); else box(f, .04, .6, d, M(MAT.black), 0, 1.0, 0, .01);
+    ext(root, o.o, 0, .45, M(MAT.wood));
+  },
+  szafka(o, M, root) { ext(root, o.o, 0, .5, M(MAT.wood)); },
+  mebel(o, M, root) { ext(root, o.o, 0, .75, M(MAT.cabinet)); },
+  prysznic(o, M, root) {
+    ext(root, o.o, 0, .06, M(MAT.ceramic));
+    const g = mesh(prism(poly(o.o), .06, 2.0), MAT.glass, false, false); g.renderOrder = 2; root.add(g);
+  },
+  lazienka(o, M, root) {
+    if (!o.c.length) { ext(root, o.o, 0, .85, M(MAT.ceramic)); return; }
+    for (const c of o.c) {
+      switch (c.rola) {
+        case 'wanna':
+          ext(root, c.p, 0, .55, M(MAT.ceramic));
+          for (const w of c.wn) ext(root, w, .55, .556, M(MAT.ceramicIn));
+          break;
+        case 'wc': {
+          const f = frame(c.s, c.k); root.add(f);
+          const [w, d] = c.r;
+          const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.5, .42, .4, 24), M(MAT.ceramic));
+          bowl.scale.set(w * .95, 1, d * .95); bowl.position.y = .2; bowl.castShadow = bowl.receiveShadow = true; f.add(bowl);
+          box(f, w * .9, .03, d * .9, M(MAT.ceramic), 0, .4, 0, .012);
+          break;
+        }
+        case 'umywalka':
+          ext(root, c.p, .2, .82, M(MAT.wood));
+          ext(root, c.p, .82, .86, M(MAT.ceramic));
+          for (const w of c.wn) ext(root, w, .86, .868, M(MAT.ceramicIn));
+          break;
+        case 'pralka': {
+          ext(root, c.p, 0, .85, M(MAT.ceramic));
+          const f = frame(c.s, c.k); root.add(f);
+          const r = Math.min(...c.r) * .32;
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .01, 24), M(MAT.steel));
+          disc.position.y = .855; f.add(disc);
+          break;
+        }
+        case 'blat': ext(root, c.p, 0, .85, M(MAT.ceramic)); break;
+      }
+    }
+  },
+};
+
+for (const o of D.meble) {
+  const grey = !o.l;
+  const M = (m) => grey ? GREY : m;
+  const root = o.t === 'szafa' ? tall : furn;
+  try { (B[o.t] || B.mebel)(o, M, root); } catch (e) { console.warn('mebel', o.t, e); }
+}
+
+// scalenie mebli wg materiału (kilkanaście siatek zamiast kilku tysięcy)
+function bake(group) {
+  group.updateMatrixWorld(true);
+  const byMat = new Map(), keep = [];
+  group.traverse((o) => {
+    if (!o.isMesh) { if (o.isLineSegments) keep.push(o); return; }
+    if (o.material.transparent) { keep.push(o); return; }
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    g.clearGroups();
+    g.applyMatrix4(o.matrixWorld);
+    if (!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(g);
+  });
+  const keepWorld = keep.map(o => ({ o, m: o.matrixWorld.clone() }));
+  group.clear();
+  for (const [mat, gs] of byMat) group.add(mesh(mergeGeometries(gs), mat));
+  for (const { o, m } of keepWorld) { o.matrix.copy(m); o.matrixAutoUpdate = false; group.add(o); }
+}
+walls.updateMatrixWorld(true);
+bake(furn); bake(tall);
+
+// ---------- etykiety ----------
+const towerLabels = D.wieze.map(([x, y], i) => {
+  const el = document.createElement('div');
+  el.className = 'etykieta';
+  el.innerHTML = `Budynek <b>${BUD[i]}</b>`;
+  el.addEventListener('click', () => pokaz(String(i)));
+  const o = new CSS2DObject(el); o.position.set(x, H + 2.2, y); scene.add(o);
+  return o;
+});
+const fmtM2 = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const fmtZl = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
+const nazwa = (d) => `${d.wieza} ${String(d.nr).padStart(3, '0')}`;
+for (const [id, F] of Object.entries(flats)) {
+  const el = document.createElement('div');
+  el.className = 'lok ukryj';
+  el.innerHTML = `${nazwa(F.dane)}<span>${fmtM2.format(F.dane.m2)} m²</span>`;
+  el.addEventListener('click', (e) => { e.stopPropagation(); wybierz(id); });
+  el.addEventListener('pointerenter', () => hover(id));
+  el.addEventListener('pointerleave', () => hover(null));
+  const o = new CSS2DObject(el); o.position.set(F.center.x, 1.4, F.center.z); scene.add(o);
+  F.label = o; F.el = el;
+}
+
+// lista mieszkań
+const lista = document.getElementById('lista');
+for (const T of BUD) {
+  const ids = Object.keys(flats).filter(k => k[0] === T).sort();
+  if (!ids.length) continue;
+  const h = document.createElement('h3'); h.textContent = `Budynek ${T} · ${ids.length} mieszk.`; lista.appendChild(h);
+  const box_ = document.createElement('div'); box_.className = 'chips'; lista.appendChild(box_);
+  for (const id of ids) {
+    const d = flats[id].dane, b = document.createElement('button');
+    b.className = 'chip'; b.dataset.lok = id;
+    b.innerHTML = `${nazwa(d)}<small>${fmtM2.format(d.m2)} m²</small>`;
+    b.title = `${d.pokoje} ${d.pokoje === 1 ? 'pokój' : (d.pokoje < 5 ? 'pokoje' : 'pokoi')}`;
+    b.addEventListener('click', () => wybierz(id));
+    b.addEventListener('pointerenter', () => hover(id));
+    b.addEventListener('pointerleave', () => hover(null));
+    box_.appendChild(b);
+  }
+}
+
+// ---------- wybór mieszkania ----------
+let selected = null, hovered = null, low = false;
+const COL = { base: 0xffffff, hover: 0xfff0e0, sel: 0xffd3a3 };
+function paint() {
+  for (const [id, F] of Object.entries(flats)) {
+    F.mat.color.setHex(id === selected ? COL.sel : id === hovered ? COL.hover : COL.base);
+    F.outline.visible = id === selected || id === hovered;
+    F.el.classList.toggle('on', id === selected);
+  }
+  document.querySelectorAll('[data-lok]').forEach(b => b.classList.toggle('on', b.dataset.lok === selected));
+}
+function hover(id, fromPage) { hovered = id; paint(); renderer.domElement.style.cursor = id ? 'pointer' : ''; }
+const karta = document.getElementById('karta');
+let userLow = EMBED;
+low = EMBED;
+function wybierz(id) {
+  if (EMBED) { if (id) parent.postMessage({ rzut3d: 'otworz', id }, '*'); return; }   // na stronie: klik = karta lokalu
+  selected = id; paint(); offset();
+  low = id ? true : userLow; document.getElementById('bSciany').classList.toggle('on', low);
+  if (!id) { karta.classList.remove('on'); history.replaceState(null, '', location.pathname); return; }
+  const F = flats[id], d = F.dane;
+  document.getElementById('kEye').textContent = `Budynek ${d.wieza} · piętro ${d.pietro}`;
+  document.getElementById('kTyt').textContent = 'Apartament ' + nazwa(d);
+  document.getElementById('kStat').textContent = d.status === 'dostępne' ? 'Dostępny' : 'Zarezerwowany';
+  const fakty = [['Metraż', fmtM2.format(d.m2) + ' m²'], ['Pokoje', d.pokoje], ['Cena za m²', fmtZl.format(d.cenaM2) + ' zł']];
+  if (d.uwagi) fakty.push(['Na zewnątrz', d.uwagi.charAt(0).toUpperCase() + d.uwagi.slice(1)]);
+  document.getElementById('kFakty').innerHTML = fakty.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
+  document.getElementById('kPom').innerHTML = d.pomieszczenia.map(p => `<li><span>${p[0]}</span><span>${fmtM2.format(p[1])} m²</span></li>`).join('');
+  document.getElementById('kCena').innerHTML = `<span>Cena</span><span><b>${fmtZl.format(d.cena)} zł</b>${d.cenaSzac ? '<br><small>cena orientacyjna</small>' : ''}</span>`;
+  document.getElementById('kLink').href = STRONA + id;
+  if (EMBED) { document.getElementById('kLink').target = '_top'; parent.postMessage({ rzut3d: 'wybor', id }, '*'); }
+  karta.classList.add('on');
+  history.replaceState(null, '', '#' + id);
+  lecDo(F.box, 1.25);
+  document.querySelector(`[data-lok="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+document.getElementById('zamknij').addEventListener('click', () => wybierz(null));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') wybierz(null); });
+
+// klik / najechanie w modelu
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const pickables = Object.values(flats).map(F => F.mesh);
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(pickables, false)[0];
+  return hit ? hit.object.userData.id : null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  wybierz(pick(e));
+});
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.buttons) return;
+  const id = pick(e); if (id !== hovered) { hover(id); if (EMBED) parent.postMessage({ rzut3d: 'hover', id }, '*'); }
+});
+
+// ---------- kamera / widoki ----------
+const towerBoxes = D.podloga.map(p => {
+  const xs = p.o.map(q => q[0]), ys = p.o.map(q => q[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}).sort((a, b) => a[0] - b[0]);
+let fly = null, topView = false, current = 'all';
+function cel(b, pad) {
+  const cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2;
+  const free = innerWidth > 760 ? Math.max(innerWidth - LEFT - (selected ? 350 : 0), 300) / innerHeight : camera.aspect;
+  const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * free);
+  const dist = Math.max((b[2] - b[0]) / 2 / Math.tan(hf), (b[3] - b[1]) * 0.75 / Math.tan(vf)) * pad + 3;
+  const look = new THREE.Vector3(cx, 0, cz);
+  const dir = topView ? new THREE.Vector3(0, 1, 0.001) : selected ? new THREE.Vector3(0.25, 1.5, 0.75) : new THREE.Vector3(0.32, 1.05, 0.85);
+  return { pos: look.clone().add(dir.normalize().multiplyScalar(dist)), look };
+}
+function lecDo(bb, pad) {
+  const t = cel([bb.min.x - 2, bb.min.z - 2, bb.max.x + 2, bb.max.z + 2], pad * (camera.aspect < 1 ? 1.1 : 1));
+  fly = { t: 0, p0: camera.position.clone(), l0: controls.target.clone(), ...t };
+}
+// na stronie widać tylko wybraną wieżę: reszta odcięta płaszczyznami przycinania
+const allMats = new Set();
+function clipTo(which) {
+  if (!allMats.size) scene.traverse((o) => { if (o.material) for (const mm of [].concat(o.material)) allMats.add(mm); });
+  renderer.localClippingEnabled = true;
+  let planes = null;
+  if (which !== 'all') {
+  const b = towerBoxes[+which], m = 0.6;
+  planes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -(b[0] - m)), new THREE.Plane(new THREE.Vector3(-1, 0, 0), b[2] + m),
+    new THREE.Plane(new THREE.Vector3(0, 0, 1), -(b[1] - m)), new THREE.Plane(new THREE.Vector3(0, 0, -1), b[3] + m)];
+  }
+  for (const mm of allMats) { mm.clippingPlanes = planes; mm.clipShadows = true; mm.needsUpdate = true; }
+}
+function pokaz(which, instant = false) {
+  current = which;
+  if (EMBED) clipTo(which);
+  document.querySelectorAll('[data-widok]').forEach(b => b.classList.toggle('on', b.dataset.widok === which));
+  const b = which === 'all' ? [bx0 + 4, by0 + 6, bx1 - 4, by1 - 4] : towerBoxes[+which];
+  const t = cel(b, EMBED ? 0.92 : camera.aspect < 1 ? 1.15 : 1.18);
+  if (instant) { camera.position.copy(t.pos); controls.target.copy(t.look); controls.update(); return; }
+  fly = { t: 0, p0: camera.position.clone(), l0: controls.target.clone(), ...t };
+}
+document.querySelectorAll('[data-widok]').forEach(b => b.addEventListener('click', () => pokaz(b.dataset.widok)));
+document.getElementById('bGora').addEventListener('click', (e) => {
+  topView = !topView; e.currentTarget.classList.toggle('on', topView);
+  if (selected) lecDo(flats[selected].box, 1.25); else pokaz(current);
+});
+let wallScale = 1;
+document.getElementById('bSciany').addEventListener('click', (e) => { low = !low; userLow = low; e.currentTarget.classList.toggle('on', low); });
+document.getElementById('bMeble').addEventListener('click', (e) => {
+  furn.visible = tall.visible = !furn.visible; e.currentTarget.classList.toggle('on', furn.visible);
+});
+let rzut = false;
+document.getElementById('bRzut').addEventListener('click', (e) => {
+  rzut = !rzut; e.currentTarget.classList.toggle('on', rzut);
+  const t = rzut ? texRzut : tex;
+  for (const F of Object.values(flats)) { F.mat.map = t; F.mat.needsUpdate = true; }
+  MAT.floorGrey.map = t; MAT.floorGrey.color.setHex(rzut ? 0xffffff : 0xb9bfc6); MAT.floorGrey.needsUpdate = true;
+  furn.visible = tall.visible = !rzut; document.getElementById('bMeble').classList.toggle('on', !rzut);
+  low = rzut || !!selected || userLow; document.getElementById('bSciany').classList.toggle('on', low);
+});
+controls.addEventListener('start', () => { fly = null; });
+const startW = BUD.indexOf((Q.get('wieza') || '').toUpperCase());
+pokaz(startW >= 0 ? String(startW) : 'all', true);
+// komunikacja ze stroną: najechanie na lokal na liście <-> podświetlenie w 3D, zmiana wieży bez przeładowania
+addEventListener('message', (e) => {
+  const m = e.data || {};
+  if (m.rzut3d === 'hover') hover(flats[m.id] ? m.id : null);
+  if (m.rzut3d === 'wieza') { wybierz(null); const i = BUD.indexOf(m.wieza); pokaz(i >= 0 ? String(i) : 'all'); }
+  if (m.rzut3d === 'wybierz' && flats[m.id]) wybierz(m.id);
+});
+// link bezpośredni do mieszkania: index.html#C038
+const hashId = location.hash.slice(1).toUpperCase();
+if (flats[hashId]) setTimeout(() => wybierz(hashId), 300);
+if (new URLSearchParams(location.search).has('rzut')) setTimeout(() => document.getElementById('bRzut').click(), 300);
+
+// przesunięcie obrazu w prawo o połowę panelu listy (desktop), by model był w wolnej części ekranu
+let shift = 0, shiftGoal = 0;
+function offset() {
+  shiftGoal = innerWidth > 760 ? (LEFT - (selected ? 350 : 0)) / 2 : 0;
+}
+function applyShift() {
+  if (Math.abs(shift) < .5 && Math.abs(shiftGoal) < .5) { camera.clearViewOffset(); return; }
+  camera.setViewOffset(innerWidth, innerHeight, -shift, 0, innerWidth, innerHeight);
+}
+offset();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; offset(); camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); lab.setSize(innerWidth, innerHeight);
+});
+
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clock = new THREE.Clock();
+function tick(dtOver) {
+  const dt = dtOver ?? clock.getDelta();
+  if (fly) {
+    fly.t = Math.min(1, fly.t + dt / 1.1);
+    const k = ease(fly.t);
+    camera.position.lerpVectors(fly.p0, fly.pos, k);
+    controls.target.lerpVectors(fly.l0, fly.look, k);
+    if (fly.t >= 1) fly = null;
+  }
+  wallScale += ((low ? 0.4 : 1) - wallScale) * Math.min(1, dt * 6);
+  walls.scale.y = wallScale;
+  // etykiety: z daleka budynki, z bliska mieszkania
+  shift += (shiftGoal - shift) * Math.min(1, dt * 5); applyShift();
+  const dist = camera.position.distanceTo(controls.target), near = dist < 95;
+  towerLabels.forEach(l => { l.position.y = H * wallScale + 2.2; l.element.classList.toggle('ukryj', near); });
+  for (const F of Object.values(flats)) F.el.classList.toggle('ukryj', !near && F.dane.id !== selected);
+  controls.update();
+  renderer.render(scene, camera);
+  lab.render(scene, camera);
+  const w = document.getElementById('wczyt'); if (w) w.remove();
+}
+renderer.setAnimationLoop(() => tick());
+window.__view = (p, t) => { fly = null; camera.position.set(...p); controls.target.set(...t); controls.update(); };
+window.__flat = (id) => flats[id].center.toArray();
+window.__tick = (n = 60) => { for (let i = 0; i < n; i++) tick(1 / 30); };   // do testów w tle
+</script>
+</body>
+</html>

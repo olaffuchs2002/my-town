@@ -1467,3 +1467,15 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .picker__units li.is-hover a { color: #fff; border-color: rgba(255,255,255,.4); }
 @media (max-width: 560px) { .pplan__cap { gap: 10px; padding: 8px 14px; font-size: 12px; } }
 @media (max-width: 999px) { .picker__units li { background: #fff; } }
+
+/* rzut piętra: przełącznik 2D / 3D i osadzony model 3D (3d/pietro-{F}.html) */
+.pplan__mode { position: absolute; top: clamp(14px, 2.5svh, 24px); right: clamp(14px, 2vw, 24px); z-index: 4; display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: #fff; box-shadow: var(--shadow-1); }
+.pplan__mode button { min-width: 52px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .08em; cursor: pointer; transition: background .25s, color .25s; }
+.pplan__mode button:hover { background: var(--paper-2); }
+.pplan__mode button.is-on { background: var(--ink); color: #fff; }
+.pplan__mode button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pplan__3d { position: absolute; inset: 0; z-index: 3; background: #fff; }
+.pplan__3d iframe { display: block; width: 100%; height: 100%; border: 0; }
+.is-3d .pplan__cap { opacity: 0; pointer-events: none; }
+.pplan__mode[hidden] { display: none; }
+@media (max-width: 900px) { .pplan__mode { top: auto; bottom: 12px; right: 12px; } .pplan__cap { bottom: 64px; } }
