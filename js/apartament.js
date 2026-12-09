@@ -45,6 +45,13 @@
   $('[data-apt-facts]').innerHTML = facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
   $('[data-apt-price]').innerHTML = '<span>Cena</span><b' + (d.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(d.cena) + ' zł</b>';
 
+  /* owner models: fixed rent from 20 €/m² a month, bonus up to 15% (inwestycja.html#modele) */
+  var rent = $('[data-apt-rent]'), eur = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
+  if (rent) {
+    rent.innerHTML = '<span>Stały czynsz dla tego apartamentu</span><b>od ' + eur.format(Math.round(d.m2 * 20)) + ' €/mies.</b><em>+ bonus do 15% · 70/30 · własny wynajem →</em>';
+    rent.hidden = false;
+  }
+
   /* previous / next in the same tower */
   var tower = M.filter(function (x) { return x.wieza === d.wieza; }).sort(function (a, b) { return a.nr - b.nr; });
   var i = tower.indexOf(d), prev = tower[i - 1], next = tower[i + 1];

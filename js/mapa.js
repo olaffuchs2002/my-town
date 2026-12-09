@@ -8,18 +8,31 @@
   var SITE = [[22.0036184,50.0414546],[22.0036315,50.0411857],[22.0043459,50.0412048],[22.0043342,50.0413441],
               [22.0041944,50.0413407],[22.0041026,50.0413384],[22.0040918,50.0415077],[22.0040889,50.0415530],
               [22.0038463,50.0415547],[22.0038493,50.0415101],[22.0038525,50.0414614],[22.0036184,50.0414546]];
+  /* key places, walking distance from the building */
   var PLACES = [
-    { name: 'Dworce PKP i PKS', note: '200 m', at: [22.00560, 50.04262] },
-    { name: 'Galeria Rzeszów', note: '400 m', at: [21.99816, 50.04236] },
-    { name: 'Rynek', note: '550 m', at: [22.00512, 50.03752] }
+    { name: 'Urząd Wojewódzki', note: '250 m', at: [22.00190, 50.04017] },
+    { name: 'Dworzec PKP', note: '300 m', at: [22.00606, 50.04299] },
+    { name: 'Rynek', note: '550 m', at: [22.00496, 50.03749] },
+    { name: 'Galeria Rzeszów', note: '550 m', at: [21.99816, 50.04236] },
+    { name: 'Urząd Marszałkowski', note: '550 m', at: [21.99769, 50.04088] }
   ];
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function wide() { return el.clientWidth >= 900; }
-  function view() {
-    return { center: HOME, zoom: wide() ? 16.1 : 14.9, pitch: 52, bearing: -28,
-             padding: wide() ? { left: Math.min(440, el.clientWidth * 0.32), top: 40, right: 0, bottom: 0 } : { top: 60, left: 0, right: 0, bottom: 0 } };
+  /* camera that holds MY-TOWN and every place, labels included (they hang to the right of their dot) */
+  function view(map) {
+    var w = wide(), bounds = new maplibregl.LngLatBounds(HOME, HOME);
+    PLACES.forEach(function (p) { bounds.extend(p.at); });
+    var pad = w ? { left: Math.min(440, el.clientWidth * 0.32) + 30, top: 70, right: 190, bottom: 50 } : { top: 70, left: 30, right: 40, bottom: 30 };
+    var cam = map.cameraForBounds(bounds, { padding: pad, bearing: -18, pitch: 45, maxZoom: 16.2 });
+    return Object.assign({ pitch: 45, bearing: -18 }, cam);
   }
+
+
+  /* phones: numbered dots on the map, names and distances in a list under it */
+  var legend = document.createElement('ol'); legend.className = 'gmap__legend';
+  legend.innerHTML = PLACES.map(function (p, n) { return '<li><i>' + (n + 1) + '</i><span>' + p.name + '</span><b>' + p.note + '</b></li>'; }).join('');
+  (el.closest('.gmap__frame') || el).insertAdjacentElement('afterend', legend);
 
   function start() {
     var map;
@@ -70,19 +83,19 @@
       map.addLayer({ id: 'mt-site', type: 'fill-extrusion', source: 'mt-site',
         paint: { 'fill-extrusion-color': '#24272c', 'fill-extrusion-height': 55, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.96 } }, firstLabel);
 
-      PLACES.forEach(function (p) {
+      PLACES.forEach(function (p, n) {
         var d = document.createElement('div'); d.className = 'mt-poi';
-        d.innerHTML = '<i></i><span><b>' + p.name + '</b><em>' + p.note + '</em></span>';
+        d.innerHTML = '<i>' + (n + 1) + '</i><span><b>' + p.name + '</b><em>' + p.note + '</em></span>';
         new maplibregl.Marker({ element: d, anchor: 'left', offset: [-6, 0] }).setLngLat(p.at).addTo(map);
       });
       var pin = document.createElement('div'); pin.className = 'mt-pin';
       pin.innerHTML = '<div class="mt-pin__tag"><img src="img/logo-mytown.png" alt="MY-TOWN" width="372" height="96"></div><i class="mt-pin__stem"></i><i class="mt-pin__dot"></i>';
       new maplibregl.Marker({ element: pin, anchor: 'bottom', offset: [0, 7] }).setLngLat(HOME).addTo(map);
 
-      var v = view();
+      var v = view(map);
       if (reduce) map.jumpTo(v); else map.flyTo(Object.assign({ duration: 3600, curve: 1.2, essential: true }, v));
     });
-    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { map.resize(); map.easeTo(Object.assign({ duration: 0 }, view())); }, 250); });
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { map.resize(); map.easeTo(Object.assign({ duration: 0 }, view(map))); }, 250); });
   }
 
   if ('IntersectionObserver' in window) {

@@ -212,3 +212,13 @@
     });
   }
 })();
+
+/* contact form: ?temat=rabat or ?temat=lokal pre-fills the message */
+(function () {
+  var msg = document.getElementById('f-msg'), t = new URLSearchParams(location.search).get('temat');
+  var TEXT = {
+    rabat: 'Proszę o informacje o rabacie do 8% dla pierwszych 80 klientów i o dostępnych apartamentach.',
+    lokal: 'Jestem zainteresowany/a najmem lokalu usługowego w MY-TOWN. Branża: … Potrzebna powierzchnia: … m².'
+  };
+  if (msg && TEXT[t] && !msg.value) msg.value = TEXT[t];
+})();
