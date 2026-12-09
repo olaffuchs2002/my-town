@@ -204,9 +204,16 @@
       consent.closest('.consent').classList.toggle('is-invalid', !consent.checked);
       if (!consent.checked) bad.push(consent);
       if (bad.length) { status.textContent = 'Uzupełnij zaznaczone pola.'; bad[0].focus(); return; }
-      var v = function (n) { return (form.elements[n].value || '').trim(); };
-      var bodyTxt = 'Imię i nazwisko: ' + v('imie') + '\nE-mail: ' + v('email') + '\nTelefon: ' + v('telefon') + '\nLokal: ' + v('lokal') + '\n\n' + v('wiadomosc');
-      var subject = 'Zapytanie MY-TOWN' + (v('lokal') ? ' – lokal ' + v('lokal') : '');
+      var v = function (n) { return form.elements[n] ? (form.elements[n].value || '').trim() : ''; };
+      /* every filled field with its label, message last */
+      var lines = [];
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || el.type === 'checkbox' || el.type === 'submit' || el.name === 'wiadomosc' || !el.value.trim()) return;
+        var lab = form.querySelector('label[for="' + el.id + '"]');
+        lines.push((lab ? lab.textContent : el.name) + ': ' + el.value.trim());
+      });
+      var bodyTxt = lines.join('\n') + (v('wiadomosc') ? '\n\n' + v('wiadomosc') : '');
+      var subject = form.getAttribute('data-subject') || ('Zapytanie MY-TOWN' + (v('lokal') ? ' – lokal ' + v('lokal') : ''));
       window.location.href = 'mailto:' + form.getAttribute('data-mailto') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(bodyTxt);
       status.textContent = 'Otwieramy Twój program pocztowy z gotową wiadomością.';
     });

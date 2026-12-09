@@ -31,7 +31,7 @@
   var fl = d.poziomy || d.pietro;
   $('[data-apt-eyebrow]').textContent = 'Wieża ' + d.wieza + ' · ' + (d.poziomy ? 'piętra ' : 'piętro ') + fl;
   $('[data-apt-title]').innerHTML = '<span>Apartament</span> ' + name;
-  var crumb = $('[data-apt-crumb]'); crumb.textContent = 'Wieża ' + d.wieza; crumb.href = 'apartamenty.html#wieza-' + d.wieza;
+  var crumb = $('[data-apt-crumb]'); crumb.textContent = 'Wieża ' + d.wieza; crumb.href = 'apartamenty.html';
   $('[data-apt-status]').innerHTML = '<span class="status status--' + (ok ? 'dostepne' : 'zarezerwowane') + '">' + (ok ? 'Dostępny' : 'Zarezerwowany') + '</span>';
 
   var facts = [

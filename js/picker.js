@@ -217,7 +217,7 @@
   function render() {
     var t = state.tower, f = state.floor;
     document.querySelectorAll('[data-pick-tower]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick-tower') === t)); });
-    back.hidden = !t;
+    back.hidden = !t || stage.parentNode.classList.contains('is-single');
     hideTip();
 
     if (t) {
@@ -253,7 +253,7 @@
       floors.forEach(function (fl, i) {
         var own = units(t, fl), list = own.length ? own : upper(t, fl);
         list = list.slice().sort(function (a, b) { return a.nr - b.nr; });
-        var fr = free(list), go = own.length ? fl : (list[0] ? list[0].pietro : fl);   /* upper level of two-level flats opens their floor */
+        var fr = free(list), go = (own.length || (PL[t] && PL[t][fl])) ? fl : (list[0] ? list[0].pietro : fl);   /* upper level of two-level flats opens their floor */
         var info = !fr.length ? 'brak wolnych<br>lokali' : own.length ? fr.length + ' ' + plural(fr.length, 'wolny', 'wolne', 'wolnych') + '<br>od ' + short(minPrice(fr)) : 'górny poziom<br>lokali ' + list[0].poziomy;
         var share = list.length ? Math.round(fr.length / list.length * 100) : 0;
         html += '<button type="button" class="fl ft" data-pick-floor="' + go + '" data-lit="' + fl + '" style="--i:' + i + '"' + (fr.length ? '' : ' disabled') +
@@ -264,7 +264,7 @@
       return;
     }
     setSteps(3);
-    var list = units(t, f).sort(function (a, b) { return a.nr - b.nr; });
+    var list = (units(t, f).length ? units(t, f) : upper(t, f)).sort(function (a, b) { return a.nr - b.nr; });
     var rows = list.map(function (d) {
       var label = d.wieza + ' ' + String(d.nr).padStart(3, '0'), ok = d.status === 'dostępne';
       return '<li class="' + (ok ? '' : 'is-res') + '" data-unit="' + d.id + '"><span class="pu__no">' + label + '</span><span>' + d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi') + '</span><span>' + m2f.format(d.m2) + ' m²</span><span class="pu__price"' + (d.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(d.cena) + ' zł</span>' +
@@ -315,7 +315,7 @@
   });
   function drawPlan(t, f, list) {
     /* rzut 2D: wycinek wieży z rzutu architektonicznego (PDF), jeśli jest; inaczej rzut z kart */
-    var P = (P3D[f] && P3D[f].plan && P3D[f].plan[t]) || (PL[t] && PL[t][f]);
+    var P = (PL[t] && PL[t][f]) || (P3D[f] && P3D[f].plan && P3D[f].plan[t]);   /* wieża C: wycinek z rzutu PDF architekta (tools/rzutyC) */
     modeBox.hidden = !(P && P3D[f] && P3D[f].url);
     setMode('2d');
     stage.classList.toggle('is-plan', !!P);
@@ -327,7 +327,11 @@
     planSvg.innerHTML = '';
     list.forEach(function (d) {
       if (!P.flats[d.id]) return;
-      planSvg.appendChild(el('polygon', { points: P.flats[d.id], class: 'pp-flat' + (d.status === 'dostępne' ? '' : ' is-res'), 'data-unit': d.id }));
+      var parts = [].concat(P.flats[d.id]), cls = 'pp-flat' + (d.status === 'dostępne' ? '' : ' is-res');
+      if (parts.length === 1) { planSvg.appendChild(el('polygon', { points: parts[0], class: cls, 'data-unit': d.id })); return; }
+      var gEl = el('g', { class: cls, 'data-unit': d.id });   /* flat with a separate terrace or loggia */
+      parts.forEach(function (pt) { gEl.appendChild(el('polygon', { points: pt })); });
+      planSvg.appendChild(gEl);
     });
     stage.querySelector('[data-plan-cap]').textContent = 'Wieża ' + t + ' · ' + (list[0] && list[0].poziomy ? 'piętra ' + list[0].poziomy : 'piętro ' + f);
     fitPlan();
@@ -426,8 +430,16 @@
 
   window.addEventListener('resize', function () { if (shownTower) fitView(viewBox, viewLayer, W.views[W.towerView[shownTower]]); });
 
-  /* apartamenty.html#wieza-B opens tower B */
-  var hm = /^#wieza-([ABC])$/.exec(location.hash);
-  if (hm && W.aerial.towers[hm[1]]) state.tower = hm[1];
+  /* only one tower on sale: no tower step, the picker opens on its floors */
+  var onSale = Object.keys(W.aerial.towers).filter(function (t) { return units(t).length; });
+  var single = onSale.length === 1 ? onSale[0] : null;
+  if (single) {
+    stage.parentNode.classList.add('is-single');
+    state.tower = single;
+  } else {
+    /* apartamenty.html#wieza-B opens tower B */
+    var hm = /^#wieza-([ABC])$/.exec(location.hash);
+    if (hm && W.aerial.towers[hm[1]]) state.tower = hm[1];
+  }
   render();
 })();
