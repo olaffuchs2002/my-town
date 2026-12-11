@@ -254,11 +254,12 @@
         var own = units(t, fl), list = own.length ? own : upper(t, fl);
         list = list.slice().sort(function (a, b) { return a.nr - b.nr; });
         var fr = free(list), go = (own.length || (PL[t] && PL[t][fl])) ? fl : (list[0] ? list[0].pietro : fl);   /* upper level of two-level flats opens their floor */
-        var info = !fr.length ? 'brak wolnych<br>lokali' : own.length ? fr.length + ' ' + plural(fr.length, 'wolny', 'wolne', 'wolnych') + '<br>od ' + short(minPrice(fr)) : 'górny poziom<br>lokali ' + list[0].poziomy;
+        /* one short line only: free flats, or the upper level of the duplexes */
+        var info = !fr.length ? 'brak wolnych' : fr.length + ' ' + plural(fr.length, 'wolny', 'wolne', 'wolnych');
         var share = list.length ? Math.round(fr.length / list.length * 100) : 0;
         html += '<button type="button" class="fl ft" data-pick-floor="' + go + '" data-lit="' + fl + '" style="--i:' + i + '"' + (fr.length ? '' : ' disabled') +
           ' aria-label="Piętro ' + fl + ', ' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '">' +
-          '<b class="ft__no">' + fl + '</b><span class="ft__lab">piętro</span><span class="ft__info">' + info + '</span><i class="ft__bar"><u style="width:' + share + '%"></u></i></button>';
+          '<b class="ft__no">' + fl + '</b><span class="ft__lab">piętro</span><span class="ft__info">' + info + '</span></button>';
       });
       body.innerHTML = html + '</div>';
       return;

@@ -96,9 +96,11 @@
     var assumed = d.cenaSzac ? ' data-assumed' : '';
     return '<a class="apt-card" href="apartament.html?lokal=' + d.id + '" aria-label="Apartament ' + label + ', ' + m2f.format(d.m2) + ' m², ' + st[1] + '">' +
       '<span class="apt-card__top"><span class="apt-card__no">' + label + '</span><span class="badge badge--' + st[0] + '">' + st[1] + '</span></span>' +
-      '<span class="apt-card__plan">' + thumb(d) + '<span class="apt-card__floor"><b>Piętro ' + (d.poziomy || d.pietro) + '</b>Wieża ' + d.wieza + (d.uwagi ? ' · ' + d.uwagi : '') + '</span></span>' +
+      '<span class="apt-card__plan">' + thumb(d) + '</span>' +
       '<span class="apt-card__m2">' + m2f.format(d.m2) + ' m²</span>' +
-      '<span class="apt-card__meta"><span>Pokoje: ' + d.pokoje + '</span><span>Piętro: ' + d.pietro + '</span></span>' +
+      /* one line, each fact once: rooms · floor · outdoor space */
+      '<span class="apt-card__meta">' + [d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi'), 'piętro ' + (d.poziomy || d.pietro)]
+        .concat(d.uwagi ? [d.uwagi.replace(/ (\d+),\d+ m²/g, ' $1 m²')] : []).map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>' +
       '<span class="apt-card__foot"><span class="apt-card__price"' + assumed + '>' + zl.format(d.cena) + ' zł</span>' +
       '<span class="apt-card__go" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span></span>' +
       '</a>';
