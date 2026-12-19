@@ -112,4 +112,20 @@
   var f = document.getElementById('f-lokal'), msg = document.getElementById('f-msg');
   if (f) f.value = name;
   if (msg) msg.value = 'Proszę o kartę lokalu ' + name + ' (wieża ' + d.wieza + ', piętro ' + d.pietro + ', ' + m2f.format(d.m2) + ' m²) i warunki umowy dzierżawy.';
+
+  /* Spacer 360° i model 3D (na razie tylko C084). Iframe ładuje się dopiero po kliknięciu. */
+  var SPACER = { C084: 'mieszkania/c84/' };
+  var tour = document.querySelector('[data-tour]');
+  if (tour && SPACER[d.id]) {
+    var base = SPACER[d.id];
+    tour.hidden = false;
+    $('[data-tour-h]').textContent = 'Apartament ' + name + ' od środka';
+    var poster = $('[data-tour-poster]'); poster.src = base + 'widok.jpg'; poster.alt = 'Wizualizacja wnętrza apartamentu ' + name;
+    $('[data-tour-start]').addEventListener('click', function () {
+      var fr = document.createElement('iframe');
+      fr.src = base + 'index.html'; fr.title = 'Apartament ' + name + ' w 3D: spacer 360°, model i rzut';
+      fr.setAttribute('allowfullscreen', ''); fr.setAttribute('allow', 'fullscreen');
+      var box = $('[data-tour-frame]'); box.innerHTML = ''; box.appendChild(fr); box.classList.add('is-live');
+    });
+  }
 })();

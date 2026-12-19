@@ -15,3 +15,20 @@
     }, 180);
   });
 })();
+
+/* Pasek stref: podświetla strefę, którą właśnie widać. */
+(function () {
+  var nav = document.querySelector('[data-zonenav]'); if (!nav || !('IntersectionObserver' in window)) return;
+  var links = [].slice.call(nav.querySelectorAll('a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + e.target.id;
+        a.classList.toggle('is-on', on);
+        if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - 24, behavior: 'smooth' });
+      });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
+})();
