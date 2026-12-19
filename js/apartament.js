@@ -29,35 +29,40 @@
   var ok = d.status === 'dostępne';
   document.title = 'Apartament ' + name + ', wieża ' + d.wieza + ', piętro ' + d.pietro + ' | MY-TOWN Rzeszów';
   var fl = d.poziomy || d.pietro;
-  $('[data-apt-eyebrow]').textContent = 'Wieża ' + d.wieza + ' · ' + (d.poziomy ? 'piętra ' : 'piętro ') + fl;
-  $('[data-apt-title]').innerHTML = '<span>Apartament</span> ' + name;
+  var pdf = $('[data-apt-pdf]');
+  if (pdf) { pdf.href = 'karty/MY-TOWN-' + d.id + '.pdf'; pdf.setAttribute('download', 'MY-TOWN-karta-' + d.id + '.pdf'); }
+
+  $('[data-apt-title]').innerHTML = '<span class="sr-only">Apartament </span>' + name;
   var crumb = $('[data-apt-crumb]'); crumb.textContent = 'Wieża ' + d.wieza; crumb.href = 'apartamenty.html';
   $('[data-apt-status]').innerHTML = '<span class="status status--' + (ok ? 'dostepne' : 'zarezerwowane') + '">' + (ok ? 'Dostępny' : 'Zarezerwowany') + '</span>';
 
-  var facts = [
-    ['Wieża', d.wieza],
-    [d.poziomy ? 'Piętra' : 'Piętro', fl],
-    ['Pokoje', d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi')],
-    ['Metraż', m2f.format(d.m2) + ' m²']
+  /* najważniejsze dane w jednym rzędzie: metraż, pokoje, piętro, przestrzeń zewnętrzna */
+  var specs = [
+    [m2f.format(d.m2) + ' <small>m²</small>', 'powierzchnia'],
+    [d.pokoje, plural(d.pokoje, 'pokój', 'pokoje', 'pokoi')],
+    [fl, d.poziomy ? 'piętra' : 'piętro']
   ];
-  if (d.uwagi) facts.push(['Przestrzeń zewnętrzna', d.uwagi.charAt(0).toUpperCase() + d.uwagi.slice(1)]);
-  facts.push(['Cena za m²', '<span' + (d.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(d.cenaM2) + ' zł</span>']);
-  $('[data-apt-facts]').innerHTML = facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
-  $('[data-apt-price]').innerHTML = '<span>Cena</span><b' + (d.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(d.cena) + ' zł</b>';
-
-  /* owner models: fixed rent from 20 €/m² a month, bonus up to 15% (inwestycja.html#modele) */
-  var rent = $('[data-apt-rent]'), eur = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
-  if (rent) {
-    rent.innerHTML = '<span>Stały czynsz dla tego apartamentu</span><b>od ' + eur.format(Math.round(d.m2 * 20)) + ' €/mies.</b><em>+ bonus do 15% · 70/30 · własny wynajem →</em>';
-    rent.hidden = false;
+  /* loggia / taras: osobno, bo są poza powierzchnią użytkową */
+  if (d.uwagi) {
+    d.uwagi.replace(/([a-ząćęłńóśźż]+)\s+([\d,]+)\s*m²/gi, function (_, k, v) {
+      specs.push([m2f.format(parseFloat(v.replace(',', '.'))) + ' <small>m²</small>', k.toLowerCase()]);
+    });
   }
+  $('[data-apt-facts]').innerHTML = specs.map(function (f) { return '<div><dd>' + f[0] + '</dd><dt>' + f[1] + '</dt></div>'; }).join('');
+  $('[data-apt-facts]').style.setProperty('--n', specs.length);
+  var as = d.cenaSzac ? ' data-assumed' : '';
+  $('[data-apt-price]').innerHTML = '<b' + as + '>' + zl.format(d.cena) + ' zł <small>brutto</small></b><span' + as + '>' + zl.format(d.cenaM2) + ' zł/m²</span>';
 
-  /* previous / next in the same tower */
-  var tower = M.filter(function (x) { return x.wieza === d.wieza; }).sort(function (a, b) { return a.nr - b.nr; });
-  var i = tower.indexOf(d), prev = tower[i - 1], next = tower[i + 1];
-  $('[data-apt-pager]').innerHTML =
-    (prev ? '<a href="' + href(prev) + '">← ' + label(prev) + '</a>' : '<span></span>') +
-    (next ? '<a href="' + href(next) + '">' + label(next) + ' →</a>' : '<span></span>');
+  /* "Chcesz, aby mieszkanie zarabiało" – okno z modelami najmu */
+  var eur = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }), earn = $('[data-earn]');
+  if (earn) {
+    var base = Math.round(d.m2 * 20);
+    $('[data-earn-base]').textContent = eur.format(base);
+    $('[data-earn-teaser]').textContent = eur.format(base);
+    $('[data-earn-open]').addEventListener('click', function () { earn.showModal(); document.documentElement.classList.add('earn-on'); });
+    earn.addEventListener('close', function () { document.documentElement.classList.remove('earn-on'); });
+    earn.addEventListener('click', function (e) { if (e.target === earn || e.target.closest('[data-earn-close]')) earn.close(); });
+  }
 
   /* the tower with the floor marked */
   var svg = $('[data-apt-svg]'), NS = 'http://www.w3.org/2000/svg';
@@ -84,27 +89,24 @@
     var fit = function () { fbox.style.right = 'auto'; fbox.style.bottom = 'auto'; fbox.style.transformOrigin = '0 0'; fbox.style.transition = 'none'; fbox.style.left = '0'; fbox.style.top = '0'; fitBox(fbox, fig.offsetWidth, fig.offsetHeight, view); };
     fit(); window.addEventListener('resize', fit);
   }
-  $('[data-apt-caption]').textContent = 'Wieża ' + d.wieza + ' · ' + (d.poziomy ? 'piętra ' : 'piętro ') + fl;
 
   /* floor plan cut from the flat's PDF card (data/rzuty.js, tools/karty.py) */
-  var R = (window.RZUTY || {})[d.id], ps = $('[data-plan]');
-  if (R && ps) {
+  var R = (window.RZUTY || {})[d.id];
+  if (R) {
     var pimg = $('[data-plan-img]');
     pimg.src = R.plan; pimg.width = R.w; pimg.height = R.h;
     pimg.alt = 'Rzut apartamentu ' + name + ': ' + R.pomieszczenia.map(function (r) { return r[0].toLowerCase(); }).join(', ');
-    $('[data-plan-h]').textContent = 'Układ apartamentu ' + name;
     /* loggias and terraces are listed after the total on the card, unnumbered */
     var no = 0;
-    $('[data-plan-rooms]').innerHTML = R.pomieszczenia.map(function (r) {
+    $('[data-plan-rooms]').innerHTML = R.pomieszczenia.filter(function (r) { return !r[2]; }).map(function (r) {
       var out = !!r[2];
       return '<li' + (out ? ' class="is-out"' : '') + '><span class="plan-rooms__no">' + (out ? '' : ++no) + '</span><span>' + r[0] + (out ? ' <small>poza powierzchnią użytkową</small>' : '') + '</span><b>' + m2f.format(r[1]) + ' m²</b></li>';
     }).join('');
-    $('[data-plan-total]').textContent = m2f.format(R.razem || d.m2) + ' m²';
     $('[data-plan-draw]').style.setProperty('--ar', R.w / R.h);
+    var zoom = $('[data-stage-zoom]'); zoom.href = R.plan;
     var key = $('[data-plan-key]');
     key.src = R.pietroPlan; key.alt = 'Rzut piętra ' + d.pietro + ' z zaznaczonym apartamentem ' + name;
     $('[data-plan-key-cap]').textContent = /–/.test(R.poziom || '') ? 'Położenie na piętrach ' + R.poziom : 'Położenie na piętrze ' + d.pietro;
-    ps.hidden = false;
   }
 
   /* form */
@@ -113,19 +115,35 @@
   if (f) f.value = name;
   if (msg) msg.value = 'Proszę o kartę lokalu ' + name + ' (wieża ' + d.wieza + ', piętro ' + d.pietro + ', ' + m2f.format(d.m2) + ' m²) i warunki umowy dzierżawy.';
 
-  /* Spacer 360° i model 3D (na razie tylko C084). Iframe ładuje się dopiero po kliknięciu. */
+
+  /* Prawa strona karty: rzut mieszkania (domyślnie), spacer 3D (od salonu) i budynek. */
   var SPACER = { C084: 'mieszkania/c84/' };
-  var tour = document.querySelector('[data-tour]');
-  if (tour && SPACER[d.id]) {
-    var base = SPACER[d.id];
-    tour.hidden = false;
-    $('[data-tour-h]').textContent = 'Apartament ' + name + ' od środka';
-    var poster = $('[data-tour-poster]'); poster.src = base + 'widok.jpg'; poster.alt = 'Wizualizacja wnętrza apartamentu ' + name;
-    $('[data-tour-start]').addEventListener('click', function () {
-      var fr = document.createElement('iframe');
-      fr.src = base + 'index.html'; fr.title = 'Apartament ' + name + ' w 3D: spacer 360°, model i rzut';
-      fr.setAttribute('allowfullscreen', ''); fr.setAttribute('allow', 'fullscreen');
-      var box = $('[data-tour-frame]'); box.innerHTML = ''; box.appendChild(fr); box.classList.add('is-live');
+  var stage = $('[data-stage]');
+  if (stage) {
+    var tabs = [].slice.call(stage.querySelectorAll('[data-stage-tab]'));
+    var has = { plan: !!R, tour: !!SPACER[d.id], tower: true };
+    var tourLoaded = false;
+    var show = function (k) {
+      if (!has[k]) return;
+      tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-stage-tab') === k)); });
+      [].forEach.call(stage.querySelectorAll('[data-stage-pane]'), function (p) { p.hidden = p.getAttribute('data-stage-pane') !== k; });
+      $('[data-stage-zoom]').hidden = k !== 'plan';
+      stage.setAttribute('data-view', k);
+      if (k === 'tour' && !tourLoaded) {
+        tourLoaded = true;
+        var fr = document.createElement('iframe');
+        fr.src = SPACER[d.id] + 'index.html#salon';
+        fr.title = 'Apartament ' + name + ' w 3D: spacer 360° od salonu, model i rzut';
+        fr.setAttribute('allowfullscreen', ''); fr.setAttribute('allow', 'fullscreen');
+        $('[data-tour-frame]').appendChild(fr);
+      }
+      if (k === 'tower') window.dispatchEvent(new Event('resize'));
+    };
+    tabs.forEach(function (b) {
+      var k = b.getAttribute('data-stage-tab'); b.hidden = !has[k];
+      b.addEventListener('click', function () { show(k); });
     });
+    var want = (location.hash || '').slice(1);
+    show(want === 'spacer' && has.tour ? 'tour' : has.plan ? 'plan' : 'tower');
   }
 })();

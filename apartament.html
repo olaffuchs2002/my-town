@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Karta apartamentu | MY-TOWN Rzeszów">
 <meta property="og:description" content="Karta apartamentu inwestycyjnego MY-TOWN: wieża, piętro, metraż, liczba pokoi, cena i zapytanie do biura sprzedaży.">
-<meta property="og:image" content="img/mytown-wybor-900.jpg?v=2612191846">
+<meta property="og:image" content="img/mytown-wybor-900.jpg?v=2612192128">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,27 +16,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/mytown.css?v=2612191846">
+<link rel="stylesheet" href="css/mytown.css?v=2612192128">
 
 <script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('mt-seen'))document.documentElement.classList.add('seen')}catch(e){}</script>
 </head>
 <body class="page-apartament">
 <div class="loader" data-loader aria-hidden="true">
-  <img src="img/logo-mytown.png?v=2612191846" alt="" width="372" height="96">
+  <img src="img/logo-mytown.png?v=2612192128" alt="" width="372" height="96">
   <span class="loader__bar"><i></i></span>
 </div>
-<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2612191846" alt="" width="372" height="96"></div>
+<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2612192128" alt="" width="372" height="96"></div>
 
 <a class="skip" href="#start">Przejdź do treści</a>
 
 <header class="nav" data-nav>
   <div class="nav__in">
     <a class="nav__logo" href="index.html" aria-label="MY-TOWN, strona główna">
-      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2612191846" alt="MY-TOWN" width="372" height="96">
-      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2612191846" alt="" width="372" height="96" aria-hidden="true">
+      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2612192128" alt="MY-TOWN" width="372" height="96">
+      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2612192128" alt="" width="372" height="96" aria-hidden="true">
     </a>
     <nav class="nav__links" aria-label="Główna nawigacja">
-      <a href="inwestycja.html" data-nav-key="inwestycja">Inwestycja</a>
       <a href="apartamenty.html" data-nav-key="apartamenty" aria-current="page">Apartamenty</a>
       <a href="budynek.html" data-nav-key="budynek">Budynek</a>
       <a href="lokale.html" data-nav-key="lokale">Lokale usługowe</a>
@@ -49,7 +48,6 @@
   </div>
   <div class="menu" id="menu" data-menu hidden>
     <a href="index.html" data-nav-key="index">Strona główna</a>
-    <a href="inwestycja.html" data-nav-key="inwestycja">Inwestycja</a>
     <a href="apartamenty.html" data-nav-key="apartamenty" aria-current="page">Apartamenty</a>
     <a href="budynek.html" data-nav-key="budynek">Budynek</a>
     <a href="lokale.html" data-nav-key="lokale">Lokale usługowe</a>
@@ -62,70 +60,111 @@
 <main id="start">
 <section class="apt dark" aria-labelledby="apt-h" data-apt>
     <div class="apt__grid">
-      <div class="apt__info">
-        <nav class="crumbs" aria-label="Okruszki"><a href="apartamenty.html">Apartamenty</a><span>/</span><a href="apartamenty.html" data-apt-crumb>Wieża</a></nav>
-        <p class="eyebrow" data-apt-eyebrow>Karta apartamentu</p>
-        <h1 id="apt-h" class="apt__title" data-apt-title>Apartament</h1>
-        <p class="apt__status" data-apt-status></p>
-        <dl class="apt__facts" data-apt-facts></dl>
-        <div class="apt__price" data-apt-price></div>
-        <a class="apt__promo" href="kontakt.html?temat=rabat#formularz"><b>Do 8% rabatu</b> dla pierwszych 80 klientów<span aria-hidden="true">→</span></a>
-        <a class="apt__rent" href="inwestycja.html#modele" data-apt-rent hidden></a>
-        <div class="apt__actions">
-          <a class="btn btn--solid" href="#zapytanie">Zapytaj o ten apartament</a>
-          <a class="btn btn--line" href="apartamenty.html">Wróć do wyboru</a>
+      <div class="apt__info ai">
+        <div class="ai__top">
+          <a class="ai__back" href="apartamenty.html" aria-label="Wróć do wyboru apartamentu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+          <nav class="crumbs" aria-label="Okruszki"><a href="apartamenty.html">Apartamenty</a><span>/</span><a href="apartamenty.html" data-apt-crumb>Wieża</a></nav>
         </div>
-        <div class="apt__nav" data-apt-pager></div>
-      </div>
-      <figure class="apt__visual" aria-label="Położenie apartamentu w budynku">
-        <img class="picker__vbg" data-apt-bg alt="" aria-hidden="true">
-        <div class="apt__visual-in">
-          <img data-apt-img alt="Wieża MY-TOWN z zaznaczonym piętrem apartamentu" width="1600" height="1600" fetchpriority="high">
-          <svg viewBox="0 0 800 800" preserveAspectRatio="none" data-apt-svg aria-hidden="true"></svg>
+        <div class="ai__head">
+          <h1 id="apt-h" class="apt__title" data-apt-title>Apartament</h1>
+          <p class="apt__status" data-apt-status></p>
         </div>
-        <figcaption class="apt__caption" data-apt-caption></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="plan-sec" id="rzut" aria-labelledby="plan-h" data-plan hidden>
-    <div class="wrap plan-sec__grid">
-      <figure class="plan-sec__plan">
-        <div class="plan-sec__draw" data-plan-draw>
-          <img data-plan-img alt="" width="1600" height="1600" loading="lazy">
+        <dl class="ai__specs" data-apt-facts></dl>
+        <div class="ai__deal">
+          <div class="ai__price" data-apt-price></div>
+          <a class="ai__promo2" href="kontakt.html?temat=rabat#formularz"><span><b>Rabat do 8%</b> dla pierwszych 80 klientów</span><i aria-hidden="true">→</i></a>
         </div>
-      </figure>
-      <div class="plan-sec__side">
-        <p class="eyebrow">Rzut mieszkania</p>
-        <h2 id="plan-h" class="h2" data-plan-h>Układ mieszkania</h2>
-        <ol class="plan-rooms" data-plan-rooms></ol>
-        <p class="plan-rooms__total"><span>Powierzchnia użytkowa</span><b data-plan-total></b></p>
-        <figure class="plan-key">
-          <figcaption data-plan-key-cap>Położenie na piętrze</figcaption>
-          <img data-plan-key alt="" width="1200" height="510" loading="lazy">
-        </figure>
-        <p class="plan-sec__note">Rzut ma charakter poglądowy, umeblowanie jest przykładowe i nie wchodzi w skład lokalu.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="tour-sec" id="spacer" aria-labelledby="tour-h" data-tour hidden>
-    <div class="wrap">
-      <div class="tour-sec__head">
-        <div>
-          <p class="eyebrow">Spacer 360° i model 3D</p>
-          <h2 id="tour-h" class="h2" data-tour-h>Zobacz mieszkanie od środka</h2>
-        </div>
-        <p class="lead">Przejdź po pokojach, obejrzyj model 3D i rzut z góry. Aranżacja jest przykładowa.</p>
-      </div>
-      <div class="tour-sec__frame" data-tour-frame>
-        <button type="button" class="tour-sec__start" data-tour-start>
-          <img data-tour-poster alt="" width="1600" height="900" loading="lazy">
-          <span class="tour-sec__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Uruchom spacer 360°</span>
+        <div class="ai__act">
+        <button type="button" class="ai__earn2" data-earn-open>
+          <span class="ai__earn2-txt">
+            <span class="ai__earn2-k">Chcesz, aby mieszkanie zarabiało dla Ciebie?</span>
+            <span class="ai__earn2-v"><small>od</small> <b data-earn-teaser></b> <small>€ / mies.</small></span>
+          </span>
+          <span class="ai__earn2-go">Zobacz modele<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
         </button>
+        <div class="ai__btns">
+          <a class="btn btn--solid ai__cta" href="#zapytanie">Zapytaj o ten apartament</a>
+          <a class="ai__pdf" href="#" data-apt-pdf download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Karta PDF</a>
+        </div>
+        </div>
+      </div>
+      <div class="stage" data-stage>
+        <div class="stage__bar">
+          <div class="stage__tabs" role="tablist" aria-label="Widok apartamentu">
+            <button type="button" role="tab" aria-selected="true" data-stage-tab="plan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9v9M12 3v5"/></svg>Rzut</button>
+            <button type="button" role="tab" aria-selected="false" data-stage-tab="tour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 8v8l9 5 9-5V8M12 13v8"/></svg>Spacer 3D</button>
+            <button type="button" role="tab" aria-selected="false" data-stage-tab="tower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5l7-2v18M12 7h7v14M3 21h18M8 8v.01M8 12v.01M8 16v.01M15 11v.01M15 15v.01"/></svg>Budynek</button>
+          </div>
+          <a class="stage__zoom" href="#" target="_blank" rel="noopener" data-stage-zoom hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Powiększ</span></a>
+        </div>
+
+        <div class="stage__pane stage__plan" data-stage-pane="plan" role="tabpanel" hidden>
+          <div class="stage__draw" data-plan-draw><img data-plan-img alt="" width="1600" height="1600" fetchpriority="high"></div>
+          <div class="stage__legend">
+            <figure class="stage__key">
+              <figcaption class="sr-only" data-plan-key-cap>Położenie na piętrze</figcaption>
+              <img data-plan-key alt="" width="1200" height="510" loading="lazy">
+            </figure>
+            <ol class="plan-rooms" data-plan-rooms></ol>
+          </div>
+        </div>
+
+        <div class="stage__pane stage__tour" data-stage-pane="tour" role="tabpanel" hidden data-tour-frame></div>
+
+        <figure class="stage__pane apt__visual" data-stage-pane="tower" role="tabpanel" aria-label="Położenie apartamentu w budynku">
+          <img class="picker__vbg" data-apt-bg alt="" aria-hidden="true">
+          <div class="apt__visual-in">
+            <img data-apt-img alt="Wieża MY-TOWN z zaznaczonym piętrem apartamentu" width="1600" height="1600">
+            <svg viewBox="0 0 800 800" preserveAspectRatio="none" data-apt-svg aria-hidden="true"></svg>
+          </div>
+        </figure>
       </div>
     </div>
   </section>
+
+  <dialog class="earn" data-earn aria-labelledby="earn-h">
+    <div class="earn__box">
+      <button type="button" class="earn__x" data-earn-close aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="earn-h" class="earn__title">Jak ten apartament zarabia</h2>
+      <div class="earn__grid">
+        <article class="earn__card">
+          <p class="earn__no">01</p>
+          <h3>Zarządzanie 70/30</h3>
+          <p class="earn__big">70<span>%</span></p>
+          <p class="earn__lead">przychodu z najmu dla Ciebie</p>
+          <ul class="earn__pts"><li>Podział przychodów z najmu</li><li>Najmem zajmuje się zarządca</li></ul>
+        </article>
+        <article class="earn__card earn__card--main">
+          <p class="earn__no">02</p>
+          <h3>Stały czynsz</h3>
+          <p class="earn__big"><small>od</small><b data-earn-base></b><span>€/mies.</span></p>
+          <p class="earn__lead">plus bonus do 15%</p>
+          <ul class="earn__pts"><li>Stała kwota: od 20 € za m² miesięcznie</li><li>Bonus zależy od obłożenia rezerwacjami</li></ul>
+        </article>
+        <article class="earn__card">
+          <p class="earn__no">03</p>
+          <h3>Samodzielny wynajem</h3>
+          <p class="earn__big">100<span>%</span></p>
+          <p class="earn__lead">przychodu z najmu dla Ciebie</p>
+          <ul class="earn__pts"><li>Sam zajmujesz się wynajmem</li><li>Sam dbasz o obsługę mieszkania</li></ul>
+        </article>
+      </div>
+      <div class="earn__svc">
+        <p class="earn__svc-h">Hotelowa obsługa na życzenie <span>standard hotelu 4–5★, dodatkowo płatna</span></p>
+        <ul>
+          <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20V9l5-5 5 5v11"/><path d="M10 13h4"/></svg></i><b>Sprzątanie</b><span>w Twoim terminie</span></li>
+          <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7 6.5h.01M10 6.5h.01"/></svg></i><b>Pralnia</b><span>na miejscu</span></li>
+          <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h13a0 0 0 0 1 0 0 6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 12h1.5a2.5 2.5 0 0 1 0 5H16M8 4v3M12 4v3"/></svg></i><b>Śniadanie</b><span>także do mieszkania</span></li>
+          <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 8V6M10 6h4"/></svg></i><b>Recepcja</b><span>24/7</span></li>
+          <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></svg></i><b>Ochrona</b><span>24/7</span></li>
+        </ul>
+      </div>
+      <div class="earn__foot">
+        <p>Kwoty orientacyjne, warunki określa umowa z operatorem.</p>
+        <a class="btn btn--solid" href="#zapytanie" data-earn-close>Zapytaj o model najmu</a>
+      </div>
+    </div>
+  </dialog>
 
   <section class="contact dark" id="zapytanie" aria-labelledby="contact-h">
     <div class="wrap contact__grid">
@@ -154,11 +193,11 @@
 <footer class="footer">
   <div class="wrap">
     <div class="footer__top">
-      <a href="index.html"><img src="img/logo-mytown.png?v=2612191846" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
+      <a href="index.html"><img src="img/logo-mytown.png?v=2612192128" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
       <p class="footer__claim">Moje miasto. Wszystko w jednym miejscu.</p>
     </div>
     <div class="footer__cols">
-      <div><h3>Inwestycja</h3><a href="inwestycja.html">Modele dla właścicieli</a><a href="budynek.html">Budynek</a><a href="lokale.html">Lokale usługowe</a><a href="lokalizacja.html">Lokalizacja</a></div>
+      <div><h3>Inwestycja</h3><a href="budynek.html">Budynek</a><a href="lokale.html">Lokale usługowe</a><a href="lokalizacja.html">Lokalizacja</a></div>
       <div><h3>Apartamenty</h3><a href="apartamenty.html#wybor">Wybór wieży i piętra</a><a href="apartamenty.html#wyszukiwarka">Wyszukiwarka</a><a href="kontakt.html">Zapytaj o lokal</a></div>
       <div><h3>Biuro sprzedaży</h3><p>Aleja Józefa Piłsudskiego 34<br>35-001 Rzeszów</p><a href="kontakt.html">Formularz kontaktowy</a></div>
     </div>
@@ -172,10 +211,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="data/mieszkania.js?v=2612191846"></script>
-<script src="data/wieze.js?v=2612191846"></script>
-<script src="data/rzuty.js?v=2612191846"></script>
-<script src="js/apartament.js?v=2612191846" defer></script>
-<script src="js/main.js?v=2612191846" defer></script>
+<script src="data/mieszkania.js?v=2612192128"></script>
+<script src="data/wieze.js?v=2612192128"></script>
+<script src="data/rzuty.js?v=2612192128"></script>
+<script src="js/apartament.js?v=2612192128" defer></script>
+<script src="js/main.js?v=2612192128" defer></script>
 </body>
 </html>

@@ -1969,3 +1969,498 @@ html:not(.lenis) { scroll-behavior: smooth; }
 .tour-sec__start:focus-visible .tour-sec__play { outline: 2px solid var(--blue-deep); outline-offset: 4px; }
 @media (max-width: 1000px) { .tour-sec__head { grid-template-columns: 1fr; gap: 20px; } .tour-sec__head .lead { margin: 0; } }
 @media (max-width: 640px) { .tour-sec__frame { height: min(78svh, 680px); border-radius: var(--r-lg); } }
+
+/* ===== Karta apartamentu: prawa strona = rzut / spacer 3D / budynek ===== */
+.stage { position: relative; display: flex; flex-direction: column; min-height: 0; border-radius: var(--r-xl); overflow: hidden; background: var(--paper-2); }
+.page-apartament .stage .apt__visual { margin-top: 0; border-radius: 0; }
+.stage__bar { position: absolute; z-index: 5; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+.stage__tabs, .stage__zoom { pointer-events: auto; }
+.stage__tabs { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.96); box-shadow: 0 1px 2px rgba(22,22,22,.06), 0 10px 30px rgba(22,22,22,.1); }
+.stage__tabs button { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font: 500 14px/1 "Archivo", sans-serif; color: var(--ink-soft); transition: background .25s, color .25s; }
+.stage__tabs button[hidden] { display: none; }
+.stage__tabs button:hover { background: var(--paper-2); color: var(--ink); }
+.stage__tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.stage__tabs svg, .stage__zoom svg, .stage__go3d svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.stage__zoom { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 20px; border-radius: 999px; background: rgba(255,255,255,.96); box-shadow: 0 1px 2px rgba(22,22,22,.06), 0 10px 30px rgba(22,22,22,.1); font: 500 14px/1 "Archivo", sans-serif; color: var(--ink); text-decoration: none; transition: transform .3s var(--ease); }
+.stage__zoom[hidden] { display: none; }
+.stage__zoom:hover { transform: translateY(-2px); }
+.stage__pane { flex: 1; min-height: 0; }
+.stage__pane[hidden] { display: none !important; }
+.stage__plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: clamp(20px, 3vw, 48px); align-items: center; padding: 96px clamp(20px, 3vw, 48px) clamp(20px, 3vw, 40px); background: #fff; }
+.stage__draw { height: 100%; min-height: 0; display: grid; place-items: center; }
+.stage__draw img { max-width: 100%; max-height: calc(100svh - 230px); width: auto; height: auto; mix-blend-mode: multiply; }
+.stage__legend .plan-rooms { margin-top: 0; }
+.stage__legend .plan-rooms li { background: var(--paper-2); }
+.stage__legend .plan-rooms li.is-out { background: transparent; }
+.stage__go3d { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; margin-top: 22px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; cursor: pointer; font: 500 14px/1 "Archivo", sans-serif; letter-spacing: .1em; text-transform: uppercase; transition: background .3s, transform .3s var(--ease); }
+.stage__go3d svg { fill: #fff; stroke: none; }
+.stage__go3d:hover { background: var(--blue-deep); transform: translateY(-2px); }
+.stage__go3d:active { transform: scale(.98); }
+.stage__go3d[hidden] { display: none; }
+.stage__tour { position: relative; background: #f1f1f1; }
+.stage__tour iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.stage[data-view="tour"] .stage__bar { top: auto; bottom: 16px; left: 16px; right: auto; }
+.stage .apt__visual { position: relative; }
+.plan-sec__head { display: grid; grid-template-columns: 1.15fr 1fr; gap: 64px; align-items: end; margin-bottom: clamp(28px, 3vw, 44px); }
+.plan-sec__head .plan-sec__note { margin: 0 0 8px auto; max-width: 46ch; font-size: 14px; }
+.plan-sec .plan-key { margin: 0; padding: clamp(20px, 3vw, 48px); background: var(--paper-2); border-radius: var(--r-xl); }
+.plan-sec .plan-key img { max-width: 1100px; margin: 0 auto; mix-blend-mode: multiply; }
+@media (min-width: 1000px) { .stage { height: calc(100svh - 96px - var(--gap)); position: sticky; top: 96px; } }
+@media (max-width: 999px) {
+  .stage { order: -1; height: min(86svh, 760px); margin-top: 72px; }
+  .stage__plan { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; overflow: auto; padding-top: 84px; }
+  .stage__draw img { max-height: 52svh; }
+  .plan-sec__head { grid-template-columns: 1fr; gap: 16px; }
+  .plan-sec__head .plan-sec__note { margin: 0; }
+}
+@media (max-width: 640px) {
+  .stage__bar { top: 10px; left: 10px; right: 10px; }
+  .stage__tabs button { height: 38px; padding: 0 12px; font-size: 13px; gap: 6px; }
+  .stage__zoom { height: 48px; width: 48px; padding: 0; justify-content: center; }
+  .stage__zoom span { display: none; }
+  .stage { height: auto; min-height: 0; }
+  .stage__plan { overflow: visible; }
+  .stage__tour { height: 78svh; flex: none; }
+  .stage .apt__visual { aspect-ratio: 1; flex: none; }
+}
+/* pasek widoków nad panelem (nie na nim), panele jako karty w szarej ramie */
+.stage__bar { position: static; padding: 12px; pointer-events: auto; }
+.stage[data-view="tour"] .stage__bar { position: static; padding: 12px; }
+.stage__tabs, .stage__zoom { box-shadow: none; }
+.stage__zoom { height: 52px; background: #fff; }
+.stage__pane { margin: 0 12px 12px; border-radius: var(--r-lg); overflow: hidden; }
+.stage__plan { padding: clamp(20px, 3vw, 44px); }
+.stage__draw img { max-height: calc(100svh - 96px - var(--gap) - 76px - 12px - 88px); }
+.stage .apt__visual { min-height: 0; }
+@media (max-width: 999px) { .stage__plan { padding: 24px; } .stage__draw img { max-height: 52svh; } }
+@media (max-width: 640px) { .stage__bar { padding: 8px; } .stage__pane { margin: 0 8px 8px; } .stage__zoom { height: 48px; } }
+.stage__tabs button { white-space: nowrap; }
+@media (max-width: 999px) { .stage { margin-top: 0; } }
+@media (max-width: 420px) { .stage__tabs button { padding: 0 10px; } .stage__tabs { gap: 2px; } }
+.stage__plan { align-items: stretch; }
+.stage__legend { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; justify-content: safe center; scrollbar-width: thin; }
+.stage__legend .plan-rooms li { padding: 10px 14px; gap: 12px; font-size: 14px; }
+.stage__legend .plan-rooms__total { margin-top: 14px; }
+@media (max-width: 999px) { .stage__legend { overflow: visible; } }
+.stage__legend .plan-rooms__total { position: sticky; bottom: 0; margin: 0; padding: 14px 4px 4px; background: #fff; }
+.stage__legend .stage__go3d { flex: none; }
+@media (max-width: 999px) { .stage__legend .plan-rooms__total { position: static; } }
+
+/* ===== Karta apartamentu: lewy panel (czysty, jedna hierarchia) ===== */
+.apt__info.ai { display: flex; flex-direction: column; padding: clamp(28px, 3vw, 44px); background: var(--paper-2); border-radius: var(--r-xl); }
+@media (min-width: 1000px) { .apt__info.ai { position: sticky; top: 96px; height: calc(100svh - 96px - var(--gap)); min-height: 640px; } }
+.ai__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ai__top .crumbs { margin: 0; }
+.ai__pager { display: flex; gap: 6px; margin: 0; padding: 0; }
+.ai__pager a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--ink); text-decoration: none; font-size: 16px; transition: background .25s, color .25s, transform .25s var(--ease); }
+.ai__pager a:hover { background: var(--ink); color: #fff; }
+.ai__pager a:active { transform: scale(.94); }
+.ai__pager span:empty { width: 40px; }
+.ai__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: clamp(32px, 6vh, 72px); }
+.ai .apt__title { font-size: clamp(64px, 7.4vw, 124px); line-height: .9; letter-spacing: -.05em; }
+.ai .apt__title span { display: block; margin: 0 0 12px 4px; font: 500 13px/1 "Archivo", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+.ai .apt__status { margin: 0 0 10px; }
+.ai .apt__status .status { padding: 8px 14px 8px 12px; border-radius: 999px; background: #fff; font-weight: 500; }
+.ai__specs { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: clamp(28px, 4vh, 48px) 0 0; padding: 22px 0; border-top: 1px solid rgba(22,22,22,.12); border-bottom: 1px solid rgba(22,22,22,.12); }
+.ai__specs > div { padding: 0 16px; border-left: 1px solid rgba(22,22,22,.12); min-width: 0; }
+.ai__specs > div:first-child { padding-left: 0; border-left: 0; }
+.ai__specs dd { margin: 0; font: 500 clamp(24px, 2vw, 32px)/1.1 "Archivo", sans-serif; font-stretch: 108%; letter-spacing: -.03em; white-space: nowrap; }
+.ai__specs dd small { font-size: .55em; letter-spacing: 0; color: var(--ink-soft); }
+.ai__specs dt { margin-top: 6px; font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai__price { margin-top: auto; padding-top: 28px; }
+.ai__label { margin: 0 0 8px; font: 500 12px/1 "Archivo", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+.ai__price b { display: block; font: 500 clamp(44px, 4.2vw, 68px)/1 "Archivo", sans-serif; font-stretch: 110%; letter-spacing: -.045em; white-space: nowrap; }
+.ai__price span { display: block; margin-top: 10px; font-size: 15px; color: var(--ink-soft); }
+.ai__cta { width: 100%; min-height: 58px; margin-top: 24px; }
+.ai__links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.ai__links li[hidden] { display: none; }
+.ai__links a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: var(--r-md); background: #fff; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.35; transition: box-shadow .3s var(--ease), transform .3s var(--ease); }
+.ai__links a:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.ai__links b { font-weight: 600; }
+.ai__links i { font-style: normal; transition: transform .3s var(--ease); }
+.ai__links a:hover i { transform: translateX(4px); }
+.ai__tag { padding: 6px 10px; border-radius: 8px; background: #eef5fc; color: var(--blue-deep); font: 500 11px/1 "Archivo", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+@media (max-width: 1280px) { .ai__specs dd { font-size: clamp(20px, 1.8vw, 26px); } .ai__specs > div { padding: 0 10px; } }
+@media (max-width: 999px) { .ai__price { margin-top: 8px; } .ai__head { margin-top: 32px; } }
+@media (max-width: 560px) {
+  .ai__specs { grid-template-columns: 1fr 1fr; row-gap: 18px; }
+  .ai__specs > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .ai__head { flex-direction: column; align-items: flex-start; }
+  .ai .apt__title { font-size: 72px; }
+}
+@media (min-width: 1000px) { .apt__info.ai { height: auto; min-height: calc(100svh - 96px - var(--gap)); position: static; } }
+@media (min-width: 1000px) and (max-height: 820px) { .ai__head { margin-top: 24px; } .ai__specs { margin-top: 24px; padding: 16px 0; } .ai__price { padding-top: 20px; } .ai__cta { margin-top: 18px; } }
+
+/* ===== Lewy panel: bez ramki, dane w kafelkach, bez niebieskiego ===== */
+.apt__info.ai { background: transparent; padding-left: clamp(8px, 1.5vw, 24px); }
+.ai__specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; border: 0; }
+.ai__specs > div, .ai__specs > div:first-child, .ai__specs > div:nth-child(3) { padding: 18px 20px; border: 0; border-radius: var(--r-md); background: var(--paper-2); }
+.ai__price { margin-top: 24px; padding: 24px 26px; border-radius: var(--r-lg); background: var(--paper-2); }
+.ai__links a { background: var(--paper-2); }
+.ai__pager a, .ai .apt__status .status { background: var(--paper-2); }
+.ai__pager a:hover { background: var(--ink); color: #fff; }
+.ai__tag { background: #fff; color: var(--ink); }
+.ai__top { justify-content: flex-start; gap: 14px; }
+.ai__back { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--paper-2); color: var(--ink); transition: background .25s, color .25s, transform .25s var(--ease); }
+.ai__back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.ai__back:hover { background: var(--ink); color: #fff; }
+.ai__back:hover svg { transform: translateX(-3px); }
+.ai__back:active { transform: scale(.94); }
+.plan-rooms li.is-out, .stage__legend .plan-rooms li.is-out { border: 0; background: var(--paper-2); }
+.ai__specs { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+@media (max-width: 560px) { .ai__specs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ai__specs > div, .ai__specs > div:first-child, .ai__specs > div:nth-child(3) { padding: 14px; } .ai__specs dd { font-size: 20px; } }
+/* 4 kafelki (z loggią) w dwóch rzędach po dwa, 3 w jednym rzędzie, 5+ po trzy */
+.ai__specs { grid-template-columns: repeat(min(var(--n, 3), 3), minmax(0, 1fr)); }
+.ai__specs[style*="--n: 4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Przycisk "Chcesz, aby mieszkanie zarabiało" + okno z modelami */
+.ai__earn { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; margin-top: 8px; padding: 18px 18px 18px 22px; border: 0; border-radius: var(--r-md); background: var(--paper-2); color: var(--ink); text-align: left; cursor: pointer; font: inherit; transition: background .25s, color .25s, transform .25s var(--ease); }
+.ai__earn span { display: grid; gap: 4px; }
+.ai__earn b { font-size: 16px; font-weight: 600; }
+.ai__earn small { font-size: 13px; color: var(--ink-soft); transition: color .25s; }
+.ai__earn i { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: #fff; transition: background .25s, color .25s; }
+.ai__earn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.ai__earn:hover { background: var(--ink); color: #fff; }
+.ai__earn:hover small { color: rgba(255,255,255,.7); }
+.ai__earn:hover i { background: #fff; color: var(--ink); }
+.ai__earn:hover svg { transform: translateX(3px); }
+.ai__earn:active { transform: scale(.985); }
+
+html.earn-on { overflow: hidden; }
+.earn { width: min(1080px, calc(100vw - 32px)); max-width: none; max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: var(--r-xl); background: #fff; color: var(--ink); box-shadow: 0 30px 80px rgba(22,22,22,.25); overflow: auto; }
+.earn::backdrop { background: rgba(22,22,22,.45); backdrop-filter: blur(6px); }
+.earn[open] { animation: earnIn .35s var(--ease); }
+@keyframes earnIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.earn__box { position: relative; padding: clamp(24px, 3.4vw, 48px); }
+.earn__x { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--paper-2); color: var(--ink); cursor: pointer; transition: background .25s, color .25s; }
+.earn__x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.earn__x:hover { background: var(--ink); color: #fff; }
+.earn__eyebrow { margin: 0; font: 500 12px/1 "Archivo", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+.earn__title { margin: 14px 0 0; max-width: 16ch; font: 500 clamp(30px, 3.2vw, 46px)/1.02 "Archivo", sans-serif; font-stretch: 110%; letter-spacing: -.035em; }
+.earn__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: clamp(24px, 3vw, 36px); }
+.earn__card { display: flex; flex-direction: column; padding: 24px; border-radius: var(--r-lg); background: var(--paper-2); }
+.earn__card--main { background: var(--ink); color: #fff; }
+.earn__no { margin: 0; font-size: 12px; letter-spacing: .14em; color: var(--ink-soft); }
+.earn__card--main .earn__no, .earn__card--main .earn__lead, .earn__card--main li { color: rgba(255,255,255,.72); }
+.earn__card h3 { margin: 10px 0 0; font: 600 18px/1.2 "Archivo", sans-serif; }
+.earn__big { display: flex; align-items: baseline; gap: 6px; margin: 22px 0 0; font: 500 clamp(44px, 4.4vw, 64px)/1 "Archivo", sans-serif; font-stretch: 110%; letter-spacing: -.045em; white-space: nowrap; }
+.earn__big b { font-weight: 500; }
+.earn__big small, .earn__big span { font-size: 16px; letter-spacing: 0; font-weight: 500; }
+.earn__big--word { font-size: clamp(30px, 2.8vw, 40px); }
+.earn__lead { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+.earn__lead b { color: inherit; font-weight: 600; }
+.earn__card--main .earn__lead b { color: #fff; }
+.earn__card ul { list-style: none; margin: auto 0 0; padding: 18px 0 0; display: grid; gap: 8px; }
+.earn__card li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); }
+.earn__card li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+.earn__foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; }
+.earn__foot p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.earn__foot .btn { flex: none; }
+@media (max-width: 820px) {
+  .earn__grid { grid-template-columns: 1fr; }
+  .earn__big { margin-top: 14px; }
+  .earn__card ul { padding-top: 14px; }
+  .earn__foot { flex-direction: column; align-items: stretch; }
+  .earn__title { padding-right: 48px; }
+}
+.earn .earn__card--main li { color: rgba(255,255,255,.72); }
+.earn .btn--solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+.earn .btn--solid:hover { background: #333; border-color: #333; }
+/* "Najem" jako zwykły wiersz, identyczny jak "Rabat" */
+.ai__links button { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 16px 12px 12px; border: 0; border-radius: var(--r-md); background: var(--paper-2); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; transition: box-shadow .3s var(--ease), transform .3s var(--ease); }
+.ai__links a { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.ai__links .ai__tag { text-align: center; }
+.ai__links button:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.ai__links button:hover i { transform: translateX(4px); }
+
+/* Dół panelu: cena + rabat + zapytanie w jednym bloku, pod nim wyraźny blok "zarabia" */
+.ai__buy { margin-top: 24px; padding: 24px 26px 26px; border-radius: var(--r-lg); background: var(--paper-2); }
+.ai__buy .ai__price { margin: 0; padding: 0; background: none; border-radius: 0; }
+.ai__promo { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 14px 8px 8px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-size: 13.5px; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.ai__promo b { padding: 4px 9px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 12.5px; }
+.ai__promo i { font-style: normal; transition: transform .3s var(--ease); }
+.ai__promo:hover { box-shadow: var(--shadow-2); }
+.ai__promo:hover i { transform: translateX(3px); }
+.ai__buy .ai__cta { display: flex; width: 100%; margin-top: 20px; }
+
+.ai__earn2 { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; margin-top: 10px; padding: 24px 26px; border: 0; border-radius: var(--r-lg); background: #161616; color: #fff; text-align: left; font: inherit; cursor: pointer; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.ai__earn2:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(22,22,22,.22); }
+.ai__earn2:active { transform: scale(.99); }
+.ai__earn2-txt { display: grid; gap: 6px; min-width: 0; }
+.ai__earn2-k { font: 500 12px/1 "Archivo", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.65); }
+.ai__earn2-v { font: 500 clamp(34px, 3vw, 46px)/1 "Archivo", sans-serif; font-stretch: 110%; letter-spacing: -.04em; white-space: nowrap; }
+.ai__earn2-v b { font-weight: 500; }
+.ai__earn2-v small { font-size: 16px; letter-spacing: 0; color: rgba(255,255,255,.7); }
+.ai__earn2-s { font-size: 13.5px; color: rgba(255,255,255,.65); }
+.ai__earn2-go { display: inline-flex; align-items: center; gap: 10px; flex: none; height: 48px; padding: 0 6px 0 18px; border-radius: 999px; background: #fff; color: var(--ink); font: 500 13px/1 "Archivo", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.ai__earn2-go i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; }
+.ai__earn2-go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.ai__earn2:hover .ai__earn2-go svg { transform: translateX(3px); }
+@media (max-width: 560px) {
+  .ai__earn2 { flex-direction: column; align-items: stretch; }
+  .ai__earn2-go { justify-content: space-between; }
+}
+/* kompaktowo, aby blok "zarabia" był widoczny bez przewijania */
+.ai__specs[style*="--n: 4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ai__specs[style*="--n: 4"] > div { padding: 16px 16px; }
+.ai__specs[style*="--n: 4"] dd { font-size: clamp(22px, 1.9vw, 28px); }
+.ai__buy { margin-top: 10px; padding: 22px 24px 24px; }
+.ai__buy .ai__price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }
+.ai__buy .ai__price .ai__label { width: 100%; }
+.ai__buy .ai__price span { margin: 0; }
+.ai__buy .ai__promo { margin-top: 12px; }
+.ai__buy .ai__cta { margin-top: 16px; }
+.apt__info.ai .ai__head { margin-bottom: 0; }
+@media (max-width: 560px) { .ai__specs[style*="--n: 4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .ai__buy { padding: 20px 18px 18px; }
+  .ai__promo { font-size: 12.5px; white-space: nowrap; }
+  .ai__buy .ai__cta { white-space: nowrap; letter-spacing: .1em; font-size: 13px; padding-inline: 12px; }
+}
+/* mniej kontrastów: jedyny czarny akcent w panelu to blok "zarabia" */
+.ai__promo { background: none; padding: 0; margin-top: 10px; color: var(--ink-soft); }
+.ai__promo:hover { box-shadow: none; color: var(--ink); }
+.ai__promo b { padding: 0; background: none; color: var(--ink); font-size: inherit; }
+.ai__buy .ai__cta.btn--solid { background: #fff; border-color: #fff; color: var(--ink); }
+.ai__buy .ai__cta.btn--solid:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ai__earn2-go { padding: 0 18px; gap: 8px; }
+.ai__earn2-go i { width: auto; height: auto; background: none; color: var(--ink); }
+/* tip top: jeden promień, jedne odstępy, rabat jako wyraźna, spokojna plakietka */
+.apt__info.ai { --card-r: 22px; --card-p: 24px; }
+.apt__info.ai .ai__specs > div, .apt__info.ai .ai__specs > div:first-child, .apt__info.ai .ai__specs > div:nth-child(3) { border-radius: var(--card-r); padding: 18px 20px; }
+.ai__specs { gap: 10px; }
+.ai__buy, .ai__earn2 { border-radius: var(--card-r); padding: var(--card-p); margin-top: 10px; }
+.ai__buy { position: relative; }
+.ai__promo { position: absolute; top: calc(var(--card-p) - 7px); right: var(--card-p); margin: 0; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 4px; border-radius: 999px; background: #e4f1e7; color: #1f5f34; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background .25s, transform .25s var(--ease); }
+.ai__promo b { display: inline-grid; place-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: #2f8a4c; color: #fff; font-size: 12px; font-weight: 600; }
+.ai__promo:hover { background: #d6ebdb; color: #1f5f34; transform: translateY(-1px); }
+.ai__buy .ai__price .ai__label { margin-bottom: 14px; line-height: 16px; }
+.ai__buy .ai__cta { margin-top: 20px; min-height: 54px; }
+.ai__earn2-go { height: 54px; }
+@media (max-width: 560px) {
+  .apt__info.ai { --card-p: 20px; }
+  .ai__promo { position: static; margin-top: 14px; }
+}
+.ai__promo { position: static; margin-top: 16px; }
+/* rabat: wariant B, linia pod ceną, bez tła */
+.ai__promo, .ai__promo:hover { position: static; display: flex; align-items: baseline; gap: 10px; width: 100%; height: auto; margin-top: 16px; padding: 14px 0 0; border-top: 1px solid rgba(22,22,22,.12); border-radius: 0; background: none; color: var(--ink-soft); font-size: 14px; transform: none; box-shadow: none; }
+.ai__promo b { display: inline; height: auto; padding: 0; background: none; color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.ai__promo:hover { color: var(--ink); }
+
+/* ===== Bezpieczny zakup (apartamenty) ===== */
+.safe { padding: clamp(72px, 10vw, 140px) 0; background: #fff; }
+.safe__head .h2 { margin-top: 14px; max-width: 18ch; }
+.safe__steps { list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+.safe__steps li { position: relative; padding: 18px 0 0; border-top: 2px solid var(--ink); }
+.safe__steps li span { display: block; font: 500 12px/1 "Archivo", sans-serif; letter-spacing: .14em; color: var(--ink-soft); }
+.safe__steps li p { margin: 10px 0 0; font: 500 16px/1.3 "Archivo", sans-serif; letter-spacing: -.01em; padding-right: 10px; }
+.safe__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: clamp(40px, 5vw, 64px); align-items: start; }
+.safe__item { border-radius: 22px; background: var(--paper-2); transition: background .25s; }
+.safe__item summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 20px 20px 20px 18px; cursor: pointer; list-style: none; }
+.safe__item summary::-webkit-details-marker { display: none; }
+.safe__item i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; }
+.safe__item svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.safe__item b { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.safe__item em { position: relative; width: 14px; height: 14px; }
+.safe__item em::before, .safe__item em::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.8px; border-radius: 2px; background: var(--ink); transition: transform .3s var(--ease); }
+.safe__item em::after { transform: rotate(90deg); }
+.safe__item[open] em::after { transform: rotate(0); }
+.safe__item p { margin: 0; padding: 0 20px 22px 76px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.safe__item:hover { background: #ebebeb; }
+@media (max-width: 1099px) { .safe__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 28px; } .safe__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .safe__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .safe__steps li p { font-size: 15px; } .safe__grid { grid-template-columns: 1fr; } }
+
+/* ===== Hotelowa obsługa (inwestycja) ===== */
+.hsvc { padding: clamp(72px, 10vw, 140px) 0; background: #fff; }
+.hsvc__head .h2 { margin-top: 14px; max-width: 20ch; }
+.hsvc__list { list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.hsvc__list li { display: flex; flex-direction: column; padding: 24px 22px 26px; border-radius: 22px; background: var(--paper-2); transition: transform .3s var(--ease); }
+.hsvc__list li:hover { transform: translateY(-2px); }
+.hsvc__list i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; }
+.hsvc__list svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hsvc__list b { margin-top: 40px; font: 500 22px/1.1 "Archivo", sans-serif; font-stretch: 108%; letter-spacing: -.02em; }
+.hsvc__list span { margin-top: 6px; font-size: 14px; color: var(--ink-soft); }
+.hsvc__note { margin: 18px 0 0; font-size: 14px; color: var(--ink-soft); }
+@media (max-width: 1099px) { .hsvc__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .hsvc__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hsvc__list b { margin-top: 24px; font-size: 19px; } }
+/* usługi hotelowe w oknie "zarabia" */
+.earn__svc { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(22,22,22,.1); }
+.earn__svc-h { margin: 0; font-size: 15px; font-weight: 600; }
+.earn__svc-h span { font-weight: 400; color: var(--ink-soft); }
+.earn__svc ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.earn__svc li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 12px 14px 12px 12px; border-radius: 16px; background: var(--paper-2); }
+.earn__svc i { grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; }
+.earn__svc svg { width: 19px; height: 19px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.earn__svc b { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.earn__svc li span { font-size: 12px; line-height: 1.3; color: var(--ink-soft); }
+@media (max-width: 1000px) { .earn__svc ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .earn__svc-h span { display: block; margin-top: 4px; } }
+.earn__svc-h span::before { content: " · "; }
+@media (max-width: 560px) { .earn__svc-h span::before { content: none; } }
+/* okno "zarabia": czytelniej, mniej tekstu, większe litery */
+.earn { width: min(1040px, calc(100vw - 32px)); }
+.earn__box { padding: clamp(28px, 3.6vw, 52px); }
+.earn__x:focus:not(:focus-visible) { outline: none; }
+.earn__title { max-width: none; padding-right: 60px; font-size: clamp(30px, 3vw, 44px); }
+.earn__grid { gap: 12px; margin-top: 32px; }
+.earn__card { padding: 26px 26px 28px; }
+.earn__no { display: none; }
+.earn__card h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.earn__big { margin-top: 28px; font-size: clamp(52px, 5vw, 72px); }
+.earn__big small, .earn__big span { font-size: 18px; }
+.earn__lead { margin-top: 8px; font-size: 16px; color: rgba(22,22,22,.72); }
+.earn__card--main .earn__lead { color: rgba(255,255,255,.8); }
+.earn__svc { margin-top: 32px; padding-top: 0; border-top: 0; }
+.earn__svc-h { font-size: 17px; }
+.earn__svc-h span { font-size: 15px; }
+.earn__svc ul { margin-top: 14px; gap: 12px; }
+.earn__svc li { grid-template-columns: auto minmax(0, 1fr); padding: 14px 16px 14px 14px; }
+.earn__svc i { grid-row: auto; width: 42px; height: 42px; }
+.earn__svc b { font-size: 15px; font-weight: 500; }
+.earn__foot { margin-top: 32px; }
+.earn__foot p { font-size: 14px; }
+@media (max-width: 820px) { .earn__big { margin-top: 16px; } .earn__svc ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.earn__big { font-size: clamp(48px, 4.4vw, 64px); gap: 8px; }
+.earn__big small, .earn__big span { font-size: 17px; }
+
+/* ===== Lewy panel, wariant B: bez ramek, jeden czarny akcent ===== */
+.ai__specs { gap: 0; }
+.apt__info.ai .ai__specs > div, .apt__info.ai .ai__specs > div:first-child, .apt__info.ai .ai__specs > div:nth-child(3) { background: none; border-radius: 0; padding: 14px 16px 0 0; border-top: 1px solid rgba(22,22,22,.14); }
+.apt__info.ai .ai__specs > div + div { margin-left: 0; }
+.ai__specs[style*="--n: 4"], .ai__specs { column-gap: 16px; row-gap: 20px; }
+.ai__buy { background: none; padding: 0; margin-top: 30px; border-radius: 0; }
+.ai__buy .ai__promo, .ai__buy .ai__promo:hover { border-top: 0; padding-top: 0; margin-top: 8px; }
+.ai__btns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 24px; }
+.ai__btns .ai__cta.btn--solid { margin: 0; width: 100%; min-height: 56px; background: var(--ink); border-color: var(--ink); color: #fff; }
+.ai__btns .ai__cta.btn--solid:hover { background: #333; border-color: #333; }
+.ai__pdf { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(22,22,22,.18); background: #fff; color: var(--ink); font: 500 13px/1 "Archivo", sans-serif; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background .25s, color .25s, border-color .25s, transform .25s var(--ease); }
+.ai__pdf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.ai__pdf:hover { border-color: var(--ink); }
+.ai__pdf:hover svg { transform: translateY(2px); }
+.ai__pdf:active { transform: scale(.97); }
+.ai__earn2 { margin-top: 10px; }
+.ai__earn2-k { line-height: 1.3; }
+/* prawa strona lżej: lista pomieszczeń bez ramek */
+.plan-rooms li, .stage__legend .plan-rooms li { background: none !important; border: 0; border-bottom: 1px solid rgba(22,22,22,.1); border-radius: 0; padding-left: 0; padding-right: 0; }
+.plan-rooms li:first-child { border-top: 1px solid rgba(22,22,22,.1); }
+.stage__legend .plan-rooms { gap: 0; }
+@media (max-width: 560px) {
+  .ai__btns { grid-template-columns: 1fr; }
+  .ai__specs[style*="--n: 4"] > div:nth-child(n+3) { margin-top: 0; }
+}
+.ai__earn2 { margin-top: 28px; }
+.ai__earn2-k { font-size: 11px; letter-spacing: .14em; white-space: nowrap; }
+@media (max-width: 560px) { .ai__earn2-k { white-space: normal; } }
+
+/* ===== Lewy panel wg zasad: jedna lewa krawędź, grupy, mniej elementów ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.apt__info.ai .ai__head { display: block; margin-top: clamp(32px, 6vh, 64px); }
+.apt__info.ai .apt__title > span:not(.sr-only) { display: none; }
+.apt__info.ai .apt__status { margin: 14px 0 0; }
+.apt__info.ai .apt__status .status { padding: 0; background: none; font-size: 14px; color: var(--ink-soft); }
+.ai__specs { margin-top: clamp(28px, 4.5vh, 44px); }
+.ai__deal { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: clamp(28px, 4.5vh, 44px); }
+.ai__deal .ai__price { display: grid; gap: 6px; margin: 0; padding: 0; background: none; }
+.ai__deal .ai__price b { font: 500 clamp(36px, 3.2vw, 48px)/1 "Archivo", sans-serif; font-stretch: 110%; letter-spacing: -.045em; white-space: nowrap; }
+.ai__deal .ai__price span { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.ai__deal .ai__cta.btn--solid { flex: none; width: auto; min-height: 54px; margin: 0; padding: 0 34px; background: var(--ink); border-color: var(--ink); color: #fff; }
+.ai__deal .ai__cta.btn--solid:hover { background: #333; border-color: #333; }
+.ai__meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 0; font-size: 14px; }
+.ai__meta a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); text-decoration: none; transition: color .2s; }
+.ai__meta a:hover { color: var(--ink); }
+.ai__meta b { color: var(--ink); font-weight: 600; }
+.ai__meta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ai__earn2 { margin-top: clamp(28px, 4.5vh, 40px); }
+@media (max-width: 560px) {
+  .ai__deal { flex-direction: column; align-items: stretch; }
+  .ai__deal .ai__cta.btn--solid { width: 100%; }
+}
+
+/* cena większa; położenie na piętrze w pustym miejscu nad listą pomieszczeń */
+.ai__deal .ai__price b { font-size: clamp(46px, 4.2vw, 64px); }
+.ai__deal .ai__price span { font-size: 15px; }
+.stage__legend { justify-content: space-between; gap: 24px; }
+.stage__key { margin: 0; }
+.stage__key figcaption { font: 500 11px/1 "Archivo", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); }
+.stage__key img { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 14px; background: var(--paper-2); padding: 10px; mix-blend-mode: multiply; }
+.stage__legend .stage__go3d { margin-top: 18px; }
+.stage__legend { justify-content: safe center; gap: 28px; }
+.stage__key img { padding: 0; background: none; border: 1px solid rgba(22,22,22,.1); max-height: 26vh; object-fit: contain; }
+.ai__earn2-k { white-space: normal; }
+.ai__earn2-txt { flex: 1; }
+@media (max-height: 820px) and (min-width: 1000px) { .stage__key img { max-height: 120px; } .stage__legend { gap: 18px; } .stage__legend .plan-rooms li { padding-top: 8px; padding-bottom: 8px; } }
+
+/* intuicyjna kolejność: dane → cena + rabat → zarabia → działanie */
+.ai__deal { display: block; }
+.ai__promo2 { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 0; border-top: 1px solid rgba(22,22,22,.14); border-bottom: 1px solid rgba(22,22,22,.14); color: var(--ink); text-decoration: none; font-size: 15px; }
+.ai__promo2 b { font: 600 22px/1 "Archivo", sans-serif; letter-spacing: -.02em; }
+.ai__promo2 span { flex: 1; }
+.ai__promo2 i { font-style: normal; transition: transform .3s var(--ease); }
+.ai__promo2:hover i { transform: translateX(4px); }
+.ai__earn2 { margin-top: 24px; }
+.ai__btns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 10px; }
+.ai__btns .ai__cta.btn--solid { margin: 0; width: 100%; min-height: 58px; background: #fff; border: 1px solid var(--ink); color: var(--ink); }
+.ai__btns .ai__cta.btn--solid:hover { background: var(--ink); color: #fff; }
+.ai__btns .ai__pdf { min-height: 58px; }
+@media (max-width: 560px) { .ai__btns { grid-template-columns: 1fr; } }
+.stage__key img { margin-top: 0; }
+.apt__info.ai .ai__head { margin-top: clamp(20px, 3.5vh, 40px); }
+.ai__specs, .ai__deal { margin-top: clamp(22px, 3.5vh, 36px); }
+.ai__earn2 { margin-top: 20px; padding-top: 20px; padding-bottom: 20px; }
+.ai__earn2-k { white-space: nowrap; font-size: 10.5px; }
+@media (max-width: 1279px) { .ai__earn2-k { white-space: normal; } }
+/* rabat: wariant B, szara pigułka; "brutto" przy cenie */
+.ai__deal .ai__price b small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--ink-soft); font-stretch: 100%; }
+.ai__promo2 { display: inline-flex; margin-top: 14px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--paper-2); font-size: 14px; gap: 10px; }
+.ai__promo2 b { font: 600 14px/1 "Archivo", sans-serif; letter-spacing: 0; }
+.ai__promo2 span { flex: none; }
+.ai__promo2:hover { background: #e9e9e9; }
+/* okno "zarabia": więcej informacji, ale uporządkowanych */
+.earn__card { display: flex; flex-direction: column; }
+.earn__lead { min-height: 2.9em; }
+.earn__pts { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(22,22,22,.1); display: grid; gap: 10px; }
+.earn__card--main .earn__pts { border-top-color: rgba(255,255,255,.16); }
+.earn__pts li { position: relative; padding-left: 26px; font-size: 14.5px; line-height: 1.4; color: rgba(22,22,22,.78); }
+.earn__card--main .earn__pts li { color: rgba(255,255,255,.82); }
+.earn__pts li::before { content: ""; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.5 8.2 2.2 2.2 4.8-4.8' fill='none' stroke='%23161616' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+.earn__svc li { grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 2px; }
+.earn__svc i { grid-row: span 2; }
+.earn__svc li span { font-size: 12.5px; line-height: 1.3; color: var(--ink-soft); }
+.earn__svc-h span { font-size: 14px; }
+.earn__title { font-size: clamp(28px, 2.6vw, 40px); }
+.earn__grid { margin-top: 26px; }
+.earn__big { margin-top: 20px; }
+.earn__svc { margin-top: 28px; }
+.earn__foot { margin-top: 26px; }
+.earn__card .earn__pts { margin: auto 0 0; padding-top: 18px; }
+.earn__card .earn__lead { margin-bottom: 20px; }
+.earn__card--main .earn__pts li::before { background-color: #fff; }
+@media (max-width: 560px) { .earn__svc ul { grid-template-columns: 1fr; } .earn__lead { min-height: 0; } }
+.apt__info.ai .ai__act .ai__btns { margin-top: 10px; }
+.ai__act { margin-top: 24px; }
+.ai__act .ai__earn2 { margin-top: 0; }
+/* lewy panel lekko rozciągnięty: większe odstępy między grupami, ale bez wypełniania całości */
+@media (min-width: 1000px) {
+  .apt__info.ai .ai__head { margin-top: clamp(22px, 3.5vh, 52px); }
+  .apt__info.ai .ai__specs { margin-top: clamp(26px, 4.6vh, 60px); }
+  .apt__info.ai .ai__deal { margin-top: clamp(26px, 4.6vh, 60px); }
+  .apt__info.ai .ai__act { margin-top: clamp(22px, 3.5vh, 44px); }
+}
+/* spacer 3D: wyróżniona zakładka zamiast dużego przycisku */
+[data-stage-tab="tour"] { position: relative; }
+.stage__dot { position: relative; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: #3f8f5a; vertical-align: 1px; }
+.stage__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: stageDot 2s ease-out infinite; }
+@keyframes stageDot { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.8); opacity: 0; } }
+[data-stage-tab="tour"][aria-selected="true"] .stage__dot { display: none; }
+@media (prefers-reduced-motion: reduce) { .stage__dot::after { animation: none; } }
+.stage__dot { margin-left: -2px; }
+.earn__lead { min-height: 0; }
+.earn__title { margin-top: 0; }
+.earn__card .earn__pts { margin-top: 0; }
+/* blok "zarabia": pytanie na całą szerokość, pod nim kwota i przycisk */
+.ai__earn2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 20px; row-gap: 12px; }
+.ai__earn2-txt { display: contents; }
+.ai__earn2-k { grid-column: 1 / -1; white-space: normal !important; font: 500 16px/1.3 "Archivo", sans-serif; letter-spacing: 0; text-transform: none; color: #fff; }
+.ai__earn2-v { grid-column: 1; align-self: center; }
+.ai__earn2-go { grid-column: 2; align-self: center; }
+@media (max-width: 560px) { .ai__earn2 { grid-template-columns: 1fr; } .ai__earn2-go { grid-column: 1; } }

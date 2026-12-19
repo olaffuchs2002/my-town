@@ -249,7 +249,7 @@
       stage.classList.remove('is-plan', 'is-3d'); planLayer.setAttribute('aria-hidden', 'true'); if (box3d) box3d.hidden = true;
       setSteps(2);
       /* floor tiles, top floor first: number, free flats, price from and a bar of how much is still free */
-      var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p><p class="ft-hint">' + (finePointer ? 'Najedź na piętro – podświetli się na zdjęciu' : 'Wybierz piętro – zobaczysz jego lokale') + '</p><div class="ftiles">';
+      var html = '<p class="picker__label">Wieża ' + t + ' · wybierz piętro</p><div class="ftiles">';
       floors.forEach(function (fl, i) {
         var own = units(t, fl), list = own.length ? own : upper(t, fl);
         list = list.slice().sort(function (a, b) { return a.nr - b.nr; });
