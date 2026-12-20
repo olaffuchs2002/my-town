@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Karta apartamentu | MY-TOWN Rzeszów">
 <meta property="og:description" content="Karta apartamentu inwestycyjnego MY-TOWN: wieża, piętro, metraż, liczba pokoi, cena i zapytanie do biura sprzedaży.">
-<meta property="og:image" content="img/mytown-wybor-900.jpg?v=2612192128">
+<meta property="og:image" content="img/mytown-wybor-900.jpg?v=2612200945">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,24 +16,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/mytown.css?v=2612192128">
+<link rel="stylesheet" href="css/mytown.css?v=2612200945">
 
 <script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('mt-seen'))document.documentElement.classList.add('seen')}catch(e){}</script>
 </head>
 <body class="page-apartament">
 <div class="loader" data-loader aria-hidden="true">
-  <img src="img/logo-mytown.png?v=2612192128" alt="" width="372" height="96">
+  <img src="img/logo-mytown.png?v=2612200945" alt="" width="372" height="96">
   <span class="loader__bar"><i></i></span>
 </div>
-<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2612192128" alt="" width="372" height="96"></div>
+<div class="curtain" data-curtain aria-hidden="true"><img src="img/logo-mytown.png?v=2612200945" alt="" width="372" height="96"></div>
 
 <a class="skip" href="#start">Przejdź do treści</a>
 
 <header class="nav" data-nav>
   <div class="nav__in">
     <a class="nav__logo" href="index.html" aria-label="MY-TOWN, strona główna">
-      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2612192128" alt="MY-TOWN" width="372" height="96">
-      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2612192128" alt="" width="372" height="96" aria-hidden="true">
+      <img class="nav__logo-light" src="img/logo-mytown-biale.png?v=2612200945" alt="MY-TOWN" width="372" height="96">
+      <img class="nav__logo-dark" src="img/logo-mytown.png?v=2612200945" alt="" width="372" height="96" aria-hidden="true">
     </a>
     <nav class="nav__links" aria-label="Główna nawigacja">
       <a href="apartamenty.html" data-nav-key="apartamenty" aria-current="page">Apartamenty</a>
@@ -72,7 +72,7 @@
         <dl class="ai__specs" data-apt-facts></dl>
         <div class="ai__deal">
           <div class="ai__price" data-apt-price></div>
-          <a class="ai__promo2" href="kontakt.html?temat=rabat#formularz"><span><b>Rabat do 8%</b> dla pierwszych 80 klientów</span><i aria-hidden="true">→</i></a>
+          <p class="ai__promo2"><span><b>Rabat do 8%</b> dla pierwszych 80 klientów</span></p>
         </div>
         <div class="ai__act">
         <button type="button" class="ai__earn2" data-earn-open>
@@ -132,21 +132,21 @@
           <h3>Zarządzanie 70/30</h3>
           <p class="earn__big">70<span>%</span></p>
           <p class="earn__lead">przychodu z najmu dla Ciebie</p>
-          <ul class="earn__pts"><li>Podział przychodów z najmu</li><li>Najmem zajmuje się zarządca</li></ul>
+          <details class="earn__more"><summary>Więcej informacji<i aria-hidden="true"></i></summary><ul class="earn__pts"><li>Podział przychodów z najmu 70/30: 70% dla Ciebie</li><li>Wynajmem i obsługą mieszkania zajmuje się zarządca</li><li>Przychód zależy od obłożenia rezerwacjami</li></ul></details>
         </article>
         <article class="earn__card earn__card--main">
           <p class="earn__no">02</p>
           <h3>Stały czynsz</h3>
           <p class="earn__big"><small>od</small><b data-earn-base></b><span>€/mies.</span></p>
           <p class="earn__lead">plus bonus do 15%</p>
-          <ul class="earn__pts"><li>Stała kwota: od 20 € za m² miesięcznie</li><li>Bonus zależy od obłożenia rezerwacjami</li></ul>
+          <details class="earn__more"><summary>Więcej informacji<i aria-hidden="true"></i></summary><ul class="earn__pts"><li>Gwarantowany, ustalony model rozliczenia</li><li>Stała kwota: od 20 € za m² miesięcznie</li><li>Bonus do 15% zależny od obłożenia rezerwacjami</li></ul></details>
         </article>
         <article class="earn__card">
           <p class="earn__no">03</p>
           <h3>Samodzielny wynajem</h3>
           <p class="earn__big">100<span>%</span></p>
           <p class="earn__lead">przychodu z najmu dla Ciebie</p>
-          <ul class="earn__pts"><li>Sam zajmujesz się wynajmem</li><li>Sam dbasz o obsługę mieszkania</li></ul>
+          <details class="earn__more"><summary>Więcej informacji<i aria-hidden="true"></i></summary><ul class="earn__pts"><li>Sam zajmujesz się wynajmem i obsługą mieszkania</li><li>100% przychodu z najmu zostaje u Ciebie</li><li>Hotelowe usługi możesz zamówić dodatkowo</li></ul></details>
         </article>
       </div>
       <div class="earn__svc">
@@ -171,14 +171,13 @@
       <div>
         <p class="eyebrow">Zapytanie</p>
         <h2 id="contact-h" class="h2" data-apt-form-h>Zapytaj o ten apartament</h2>
-        <p class="lead">Opiekun sprzedaży odeśle kartę lokalu z rzutem, aktualną cenę i warunki umowy dzierżawy z operatorem hotelowym.</p>
         <address class="contact__addr">MY-TOWN<br>Aleja Józefa Piłsudskiego 34<br>35-001 Rzeszów</address>
       </div>
       <form class="form" id="formularz" data-form data-mailto="sprzedaz@my-town.example" novalidate>
   <div class="field"><input id="f-name" name="imie" type="text" autocomplete="name" placeholder=" " required><label for="f-name">Imię i nazwisko</label><p class="field__err" hidden>Wpisz imię i nazwisko.</p></div>
   <div class="field"><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " required><label for="f-email">E-mail</label><p class="field__err" hidden>Wpisz poprawny adres e-mail.</p></div>
   <div class="field"><input id="f-tel" name="telefon" type="tel" autocomplete="tel" placeholder=" "><label for="f-tel">Telefon</label></div>
-  <div class="field"><input id="f-lokal" name="lokal" type="text" autocomplete="off" placeholder=" "><label for="f-lokal">Lokal (np. A 016)</label></div>
+  <div class="field"><input id="f-lokal" name="lokal" type="text" autocomplete="off" placeholder=" "><label for="f-lokal">Lokal (np. C 084)</label></div>
   <div class="field field--full"><textarea id="f-msg" name="wiadomosc" rows="3" placeholder=" "></textarea><label for="f-msg">Wiadomość</label></div>
   <label class="consent field--full"><input type="checkbox" name="zgoda" required><span>Wyrażam zgodę na kontakt w sprawie oferty MY-TOWN i przetwarzanie moich danych w tym celu.</span></label>
   <div class="form__foot field--full">
@@ -193,7 +192,7 @@
 <footer class="footer">
   <div class="wrap">
     <div class="footer__top">
-      <a href="index.html"><img src="img/logo-mytown.png?v=2612192128" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
+      <a href="index.html"><img src="img/logo-mytown.png?v=2612200945" alt="MY-TOWN, strona główna" width="372" height="96" loading="lazy"></a>
       <p class="footer__claim">Moje miasto. Wszystko w jednym miejscu.</p>
     </div>
     <div class="footer__cols">
@@ -211,10 +210,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="data/mieszkania.js?v=2612192128"></script>
-<script src="data/wieze.js?v=2612192128"></script>
-<script src="data/rzuty.js?v=2612192128"></script>
-<script src="js/apartament.js?v=2612192128" defer></script>
-<script src="js/main.js?v=2612192128" defer></script>
+<script src="data/mieszkania.js?v=2612200945"></script>
+<script src="data/wieze.js?v=2612200945"></script>
+<script src="data/rzuty.js?v=2612200945"></script>
+<script src="js/apartament.js?v=2612200945" defer></script>
+<script src="js/main.js?v=2612200945" defer></script>
 </body>
 </html>

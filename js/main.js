@@ -229,3 +229,18 @@
   };
   if (msg && TEXT[t] && !msg.value) msg.value = TEXT[t];
 })();
+
+/* hover przycisków na całej stronie: jasny robi się czarny, ciemny robi się biały */
+(function () {
+  var SEL = '.btn, .ai__pdf, .stage__zoom';
+  function lum(c) { var m = c.match(/[\d.]+/g); if (!m) return null; var a = m.length > 3 ? +m[3] : 1; return { l: (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255, a: a }; }
+  function mark(el) {
+    if (el.dataset.hov) return;
+    var cs = getComputedStyle(el), bg = lum(cs.backgroundColor), fg = lum(cs.color);
+    var light = bg && bg.a > 0.5 ? bg.l > 0.5 : !(fg && fg.l > 0.5);
+    el.dataset.hov = light ? 'light' : 'dark';
+  }
+  function run() { document.querySelectorAll(SEL).forEach(mark); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.addEventListener('load', run);
+})();

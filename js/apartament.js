@@ -98,9 +98,9 @@
     pimg.alt = 'Rzut apartamentu ' + name + ': ' + R.pomieszczenia.map(function (r) { return r[0].toLowerCase(); }).join(', ');
     /* loggias and terraces are listed after the total on the card, unnumbered */
     var no = 0;
-    $('[data-plan-rooms]').innerHTML = R.pomieszczenia.filter(function (r) { return !r[2]; }).map(function (r) {
+    $('[data-plan-rooms]').innerHTML = R.pomieszczenia.map(function (r) {
       var out = !!r[2];
-      return '<li' + (out ? ' class="is-out"' : '') + '><span class="plan-rooms__no">' + (out ? '' : ++no) + '</span><span>' + r[0] + (out ? ' <small>poza powierzchnią użytkową</small>' : '') + '</span><b>' + m2f.format(r[1]) + ' m²</b></li>';
+      return '<li' + (out ? ' class="is-out"' : '') + '><span class="plan-rooms__no">' + (out ? '' : ++no) + '</span><span>' + r[0] + '' + '</span><b>' + m2f.format(r[1]) + ' m²</b></li>';
     }).join('');
     $('[data-plan-draw]').style.setProperty('--ar', R.w / R.h);
     var zoom = $('[data-stage-zoom]'); zoom.href = R.plan;
@@ -113,7 +113,7 @@
   $('[data-apt-form-h]').textContent = 'Zapytaj o apartament ' + name;
   var f = document.getElementById('f-lokal'), msg = document.getElementById('f-msg');
   if (f) f.value = name;
-  if (msg) msg.value = 'Proszę o kartę lokalu ' + name + ' (wieża ' + d.wieza + ', piętro ' + d.pietro + ', ' + m2f.format(d.m2) + ' m²) i warunki umowy dzierżawy.';
+  if (msg) msg.value = 'Proszę o kontakt w sprawie apartamentu ' + name + '.';
 
 
   /* Prawa strona karty: rzut mieszkania (domyślnie), spacer 3D (od salonu) i budynek. */
@@ -146,4 +146,16 @@
     var want = (location.hash || '').slice(1);
     show(want === 'spacer' && has.tour ? 'tour' : has.plan ? 'plan' : 'tower');
   }
+})();
+
+/* modele najmu: "Więcej informacji" otwiera szczegóły we wszystkich trzech kartach naraz, żeby łatwo je porównać */
+(function () {
+  var all = document.querySelectorAll('.earn__more'), busy = false;
+  all.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (busy) return; busy = true;
+      all.forEach(function (o) { if (o !== d) o.open = d.open; });
+      setTimeout(function () { busy = false; }, 0);
+    });
+  });
 })();
