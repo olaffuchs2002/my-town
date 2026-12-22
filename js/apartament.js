@@ -51,7 +51,7 @@
   $('[data-apt-facts]').innerHTML = specs.map(function (f) { return '<div><dd>' + f[0] + '</dd><dt>' + f[1] + '</dt></div>'; }).join('');
   $('[data-apt-facts]').style.setProperty('--n', specs.length);
   var as = d.cenaSzac ? ' data-assumed' : '';
-  $('[data-apt-price]').innerHTML = '<b' + as + '>' + zl.format(d.cena) + ' zł <small>brutto</small></b><span' + as + '>' + zl.format(d.cenaM2) + ' zł/m²</span>';
+  $('[data-apt-price]').innerHTML = '<b' + as + '>' + zl.format(d.cena) + ' zł <small>brutto</small></b><span' + as + '>' + zl.format(d.cenaM2) + ' zł/m²' + (d.cenaTaras ? ' + taras ' + zl.format(d.cenaTaras) + ' zł' : '') + '</span>';
 
   /* "Chcesz, aby mieszkanie zarabiało" – okno z modelami najmu */
   var eur = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }), earn = $('[data-earn]');
