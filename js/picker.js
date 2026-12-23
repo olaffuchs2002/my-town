@@ -265,8 +265,7 @@
     var list = (units(t, f).length ? units(t, f) : upper(t, f)).sort(function (a, b) { return a.nr - b.nr; });
     var rows = list.map(function (d) {
       var label = d.wieza + ' ' + String(d.nr).padStart(3, '0'), ok = d.status === 'dostępne';
-      return '<li class="' + (ok ? '' : 'is-res') + '" data-unit="' + d.id + '"><span class="pu__no">' + label + '</span><span>' + d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi') + '</span><span>' + m2f.format(d.m2) + ' m²</span><span class="pu__price"' + (d.cenaSzac ? ' data-assumed' : '') + '>' + zl.format(d.cena) + ' zł</span>' +
-        '<a href="apartament.html?lokal=' + d.id + '">' + (ok ? 'Karta lokalu' : 'Rezerwacja') + '</a></li>';
+      return '<li class="' + (ok ? '' : 'is-res') + '" data-unit="' + d.id + '"><a class="pu" href="apartament.html?lokal=' + d.id + '"><span class="pu__no">' + label + '</span><span>' + d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi') + '</span><span>' + m2f.format(d.m2) + ' m²</span><span class="pu__price"' + (d.cenaSzac ? ' data-assumed' : '') + '>' + (ok ? zl.format(d.cena) + ' zł' : 'Rezerwacja') + '</span></a></li>';
     }).join('');
     var hasPlan = drawPlan(t, f, list);
     body.innerHTML = '<p class="picker__label"><button type="button" class="picker__up" data-floor-up>← Piętra</button> Wieża ' + t + ' · piętro ' + f + ' · ' + list.length + ' ' + plural(list.length, 'lokal', 'lokale', 'lokali') + '</p>' +

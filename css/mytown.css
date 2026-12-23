@@ -2524,3 +2524,21 @@ p.ai__promo2 span { text-decoration: none; }
 .earn__more .earn__pts { border-top: 0; padding-top: 14px; margin: 0; }
 .earn__card .earn__more { margin-top: auto; }
 .earn__card .earn__more { margin-top: 0; }
+.earn__svc-h span::before { content: none; }
+.earn__foot { justify-content: flex-end; }
+/* lista lokali na piętrze: cały kafelek jest linkiem do karty */
+.picker__units li { display: block; padding: 0; overflow: hidden; }
+.picker__units a.pu { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 14px 16px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; letter-spacing: normal; text-transform: none; }
+.picker__units a.pu:hover { background: none; color: inherit; }
+.picker__units a.pu:focus-visible { outline: 2px solid var(--blue-deep); outline-offset: -2px; }
+.picker__units a.pu > span { grid-area: auto; align-self: center; }
+.picker__units a.pu > span:nth-child(3) { display: none; }
+.picker__units li { transition: background-color .25s, color .25s, transform .2s; }
+.picker__units li:active { transform: scale(.985); }
+.earn__svc b.is-solo { grid-row: span 2; align-self: center; }
+.picker__units a.pu { justify-self: stretch; justify-content: stretch; width: 100%; box-sizing: border-box; }
+.earn__svc i { grid-row: 1 / span 2; align-self: center; }
+.earn__svc li { grid-template-rows: 1fr 1fr; }
+.earn__svc li b { align-self: end; }
+.earn__svc li span { align-self: start; }
+.earn__svc li b.is-solo { grid-row: 1 / span 2; align-self: center; }
