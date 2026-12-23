@@ -117,7 +117,7 @@
 
 
   /* Prawa strona karty: rzut mieszkania (domyślnie), spacer 3D (od salonu) i budynek. */
-  var SPACER = { C084: 'mieszkania/c84/' };
+  var SPACER = window.SPACERY || {}; /* data/spacery.js z tools/importuj_spacery.py */
   var stage = $('[data-stage]');
   if (stage) {
     var tabs = [].slice.call(stage.querySelectorAll('[data-stage-tab]'));
@@ -132,7 +132,7 @@
       if (k === 'tour' && !tourLoaded) {
         tourLoaded = true;
         var fr = document.createElement('iframe');
-        fr.src = SPACER[d.id] + 'index.html#salon';
+        fr.src = SPACER[d.id];
         fr.title = 'Apartament ' + name + ' w 3D: spacer 360° od salonu, model i rzut';
         fr.setAttribute('allowfullscreen', ''); fr.setAttribute('allow', 'fullscreen');
         $('[data-tour-frame]').appendChild(fr);
@@ -148,14 +148,30 @@
   }
 })();
 
-/* modele najmu: "Więcej informacji" otwiera szczegóły we wszystkich trzech kartach naraz, żeby łatwo je porównać */
+/* modele najmu: "Więcej informacji" płynnie rozwija szczegóły; gdy karty stoją obok siebie, we wszystkich trzech naraz */
 (function () {
-  var all = document.querySelectorAll('.earn__more'), busy = false;
+  var all = [].slice.call(document.querySelectorAll('.earn__more'));
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   all.forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      if (busy) return; busy = true;
-      all.forEach(function (o) { if (o !== d) o.open = d.open; });
-      setTimeout(function () { busy = false; }, 0);
+    var box = document.createElement('div'), list = d.querySelector('.earn__pts');
+    box.className = 'earn__fold'; d.appendChild(box); box.appendChild(list); d._box = box;
+    [].forEach.call(list.children, function (li, i) { li.style.setProperty('--i', i); });
+    d.querySelector('summary').addEventListener('click', function (e) {
+      e.preventDefault();
+      var on = !d.classList.contains('is-open'), top = d.parentNode.offsetTop;
+      all.forEach(function (o) { if (o === d || o.parentNode.offsetTop === top) fold(o, on); });
     });
   });
+  function fold(d, on) {
+    var box = d._box, from = d.open ? box.offsetHeight : 0;
+    if (d._anim) d._anim.cancel();
+    d.open = true;
+    var to = on ? box.firstChild.offsetHeight : 0;
+    box.offsetWidth;                       /* punkty startują ukryte */
+    d.classList.toggle('is-open', on);
+    if (calm.matches || !box.animate) { d.open = on; return; }
+    var a = d._anim = box.animate([{ height: from + 'px' }, { height: to + 'px' }],
+      { duration: on ? 560 : 420, easing: 'cubic-bezier(.4,0,.15,1)', fill: 'both' });
+    a.onfinish = function () { if (!on) d.open = false; a.cancel(); d._anim = null; };
+  }
 })();

@@ -1468,17 +1468,6 @@ html:not(.lenis) { scroll-behavior: smooth; }
 @media (max-width: 560px) { .pplan__cap { gap: 10px; padding: 8px 14px; font-size: 12px; } }
 @media (max-width: 999px) { .picker__units li { background: #fff; } }
 
-/* rzut piętra: przełącznik 2D / 3D i osadzony model 3D (3d/pietro-{F}.html) */
-.pplan__mode { position: absolute; top: clamp(14px, 2.5svh, 24px); right: clamp(14px, 2vw, 24px); z-index: 4; display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: #fff; box-shadow: var(--shadow-1); }
-.pplan__mode button { min-width: 52px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .08em; cursor: pointer; transition: background .25s, color .25s; }
-.pplan__mode button:hover { background: var(--paper-2); }
-.pplan__mode button.is-on { background: var(--ink); color: #fff; }
-.pplan__mode button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.pplan__3d { position: absolute; inset: 0; z-index: 3; background: #fff; }
-.pplan__3d iframe { display: block; width: 100%; height: 100%; border: 0; }
-.is-3d .pplan__cap { opacity: 0; pointer-events: none; }
-.pplan__mode[hidden] { display: none; }
-@media (max-width: 900px) { .pplan__mode { top: auto; bottom: 12px; right: 12px; } .pplan__cap { bottom: 64px; } }
 .distances--short li { padding: 14px 0; }
 .distances--short b { font-size: clamp(22px, 1.8vw, 28px); }
 .mt-poi em { color: var(--blue-deep); font-weight: 500; }
@@ -2525,7 +2514,13 @@ p.ai__promo2 span { text-decoration: none; }
 .earn__card--main .earn__more summary i { background: rgba(255,255,255,.14); }
 .earn__more summary i::before, .earn__more summary i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
 .earn__more summary i::after { transform: translate(-50%, -50%) rotate(90deg); }
-.earn__more[open] summary i { transform: rotate(45deg); }
+.earn__more summary i { transition: transform .5s cubic-bezier(.22,.8,.24,1); }
+.earn__more.is-open summary i { transform: rotate(135deg); }
+/* płynne rozwijanie: wysokość prowadzi js/apartament.js, punkty wjeżdżają po kolei */
+.earn__fold { overflow: hidden; }
+.earn__fold li { opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s; }
+.earn__more.is-open .earn__fold li { opacity: 1; transform: none; transition: opacity .42s ease, transform .5s cubic-bezier(.22,.8,.24,1); transition-delay: calc(90ms + var(--i, 0) * 70ms); }
+@media (prefers-reduced-motion: reduce) { .earn__fold li, .earn__more.is-open .earn__fold li, .earn__more summary i { transition: none; } }
 .earn__more .earn__pts { border-top: 0; padding-top: 14px; margin: 0; }
 .earn__card .earn__more { margin-top: auto; }
 .earn__card .earn__more { margin-top: 0; }
