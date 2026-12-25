@@ -25,21 +25,27 @@
     return;
   }
 
-  var name = label(d);
+  var name = label(d), hotel = d.typ === 'hotel', co = hotel ? 'Pokój' : 'Apartament', bier = hotel ? 'pokój' : 'apartament', dop = hotel ? 'pokoju' : 'apartamentu';
   var ok = d.status === 'dostępne';
-  document.title = 'Apartament ' + name + ', wieża ' + d.wieza + ', piętro ' + d.pietro + ' | MY-TOWN Rzeszów';
+  if (hotel) document.documentElement.classList.add('is-hotel');
+  document.title = (hotel ? 'Pokój hotelowy ' : 'Apartament ') + name + ', wieża ' + d.wieza + ', piętro ' + d.pietro + ' | MY-TOWN Rzeszów';
   var fl = d.poziomy || d.pietro;
   var pdf = $('[data-apt-pdf]');
-  if (pdf) { pdf.href = 'karty/MY-TOWN-' + d.id + '.pdf'; pdf.setAttribute('download', 'MY-TOWN-karta-' + d.id + '.pdf'); }
+  if (pdf && hotel) pdf.hidden = true;                      /* wieża A nie ma jeszcze kart PDF */
+  else if (pdf) { pdf.href = 'karty/MY-TOWN-' + d.id + '.pdf'; pdf.setAttribute('download', 'MY-TOWN-karta-' + d.id + '.pdf'); }
 
-  $('[data-apt-title]').innerHTML = '<span class="sr-only">Apartament </span>' + name;
-  var crumb = $('[data-apt-crumb]'); crumb.textContent = 'Wieża ' + d.wieza; crumb.href = 'apartamenty.html';
-  $('[data-apt-status]').innerHTML = '<span class="status status--' + (ok ? 'dostepne' : 'zarezerwowane') + '">' + (ok ? 'Dostępny' : 'Zarezerwowany') + '</span>';
+  $('[data-apt-title]').innerHTML = '<span class="sr-only">' + co + ' </span>' + name;
+  /* powrót (strzałka i napis) prosto do listy lokali na tym piętrze */
+  var crumb = $('[data-apt-crumb]'), up = $('.ai__back');
+  crumb.textContent = (d.poziomy ? 'Piętra ' : 'Piętro ') + fl;
+  crumb.href = up.href = 'apartamenty.html#wieza-' + d.wieza + '-' + d.pietro;
+  up.setAttribute('aria-label', 'Wróć do listy lokali, wieża ' + d.wieza + ', piętro ' + fl);
+  $('[data-apt-status]').innerHTML = '<span class="status status--' + (ok ? 'dostepne' : 'zarezerwowane') + '">' + (ok ? 'Dostępny' : d.status === 'sprzedane' ? 'Sprzedany' : 'Zarezerwowany') + '</span>';
 
   /* najważniejsze dane w jednym rzędzie: metraż, pokoje, piętro, przestrzeń zewnętrzna */
   var specs = [
-    [m2f.format(d.m2) + ' <small>m²</small>', 'powierzchnia'],
-    [d.pokoje, plural(d.pokoje, 'pokój', 'pokoje', 'pokoi')],
+    [(d.m2Szac ? '<small>ok.</small> ' + Math.round(d.m2) : m2f.format(d.m2)) + ' <small>m²</small>', 'powierzchnia'],
+    [d.pokoje, hotel ? 'pokój z łazienką' : plural(d.pokoje, 'pokój', 'pokoje', 'pokoi')],
     [fl, d.poziomy ? 'piętra' : 'piętro']
   ];
   /* loggia / taras: osobno, bo są poza powierzchnią użytkową */
@@ -51,10 +57,12 @@
   $('[data-apt-facts]').innerHTML = specs.map(function (f) { return '<div><dd>' + f[0] + '</dd><dt>' + f[1] + '</dt></div>'; }).join('');
   $('[data-apt-facts]').style.setProperty('--n', specs.length);
   var as = d.cenaSzac ? ' data-assumed' : '';
-  $('[data-apt-price]').innerHTML = '<b' + as + '>' + zl.format(d.cena) + ' zł <small>brutto</small></b><span' + as + '>' + zl.format(d.cenaM2) + ' zł/m²' + (d.cenaTaras ? ' + taras ' + zl.format(d.cenaTaras) + ' zł' : '') + '</span>';
+  if (!d.cena) $('[data-apt-price]').innerHTML = '<b>Zapytaj o cenę</b>' + (hotel ? '<span>Pokój hotelowy na sprzedaż</span>' : '');
+  else $('[data-apt-price]').innerHTML = '<b' + as + '>' + zl.format(d.cena) + ' zł <small>brutto</small></b><span' + as + '>' + zl.format(d.cenaM2) + ' zł/m²' + (d.cenaTaras ? ' + taras ' + zl.format(d.cenaTaras) + ' zł' : '') + '</span>';
 
   /* "Chcesz, aby mieszkanie zarabiało" – okno z modelami najmu */
   var eur = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }), earn = $('[data-earn]');
+  if (hotel && earn) { $('[data-earn-open]').hidden = true; $('.ai__promo2').hidden = true; earn = null; }   /* modele najmu i rabat dotyczą apartamentów */
   if (earn) {
     var base = Math.round(d.m2 * 20);
     $('[data-earn-base]').textContent = eur.format(base);
@@ -95,7 +103,7 @@
   if (R) {
     var pimg = $('[data-plan-img]');
     pimg.src = R.plan; pimg.width = R.w; pimg.height = R.h;
-    pimg.alt = 'Rzut apartamentu ' + name + ': ' + R.pomieszczenia.map(function (r) { return r[0].toLowerCase(); }).join(', ');
+    pimg.alt = 'Rzut ' + dop + ' ' + name + (R.pomieszczenia.length ? ': ' + R.pomieszczenia.map(function (r) { return r[0].toLowerCase(); }).join(', ') : '');
     /* loggias and terraces are listed after the total on the card, unnumbered */
     var no = 0;
     $('[data-plan-rooms]').innerHTML = R.pomieszczenia.map(function (r) {
@@ -105,15 +113,16 @@
     $('[data-plan-draw]').style.setProperty('--ar', R.w / R.h);
     var zoom = $('[data-stage-zoom]'); zoom.href = R.plan;
     var key = $('[data-plan-key]');
-    key.src = R.pietroPlan; key.alt = 'Rzut piętra ' + d.pietro + ' z zaznaczonym apartamentem ' + name;
+    key.src = R.pietroPlan; key.alt = 'Rzut piętra ' + d.pietro + ' z zaznaczonym lokalem ' + name;
     $('[data-plan-key-cap]').textContent = /–/.test(R.poziom || '') ? 'Położenie na piętrach ' + R.poziom : 'Położenie na piętrze ' + d.pietro;
   }
 
   /* form */
-  $('[data-apt-form-h]').textContent = 'Zapytaj o apartament ' + name;
+  $('[data-apt-form-h]').textContent = 'Zapytaj o ' + bier + ' ' + name;
+  $('.ai__cta').textContent = 'Zapytaj o ten ' + bier;
   var f = document.getElementById('f-lokal'), msg = document.getElementById('f-msg');
   if (f) f.value = name;
-  if (msg) msg.value = 'Proszę o kontakt w sprawie apartamentu ' + name + '.';
+  if (msg) msg.value = 'Proszę o kontakt w sprawie ' + (hotel ? 'pokoju hotelowego ' : 'apartamentu ') + name + '.';
 
 
   /* Prawa strona karty: rzut mieszkania (domyślnie), spacer 3D (od salonu) i budynek. */
@@ -145,6 +154,91 @@
     });
     var want = (location.hash || '').slice(1);
     show(want === 'spacer' && has.tour ? 'tour' : has.plan ? 'plan' : 'tower');
+  }
+
+  /* "Udostępnij": karta lokalu jako obrazek PNG (rysowana w przeglądarce), link i systemowe udostępnianie */
+  var share = $('[data-share]'), shareOpen = $('[data-share-open]');
+  if (share && share.showModal) {
+    var link = new URL(href(d), location.href).href, blob = null, making = null;
+    var plik = 'MY-TOWN-' + d.id + '.png', tytul = (hotel ? 'Pokój hotelowy ' : 'Apartament ') + name + ', MY-TOWN Rzeszów';
+    var bSend = $('[data-share-send]'), bLink = $('[data-share-link]'), bCopy = $('[data-share-copy]'), bSave = $('[data-share-save]'), pic1 = $('[data-share-img]');
+    shareOpen.hidden = false;
+    $('#share-h').textContent = 'Udostępnij ' + bier;
+    bSend.hidden = !navigator.share;
+    if (!navigator.share) { bLink.classList.add('share__b--main'); bCopy.classList.remove('share__b--wide'); }
+
+    var load = function (src) {
+      return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; });
+    };
+    var draw = function () {
+      var font = function (w, s) { return w + ' ' + s + 'px Archivo, Arial, sans-serif'; };
+      var fonts = document.fonts ? Promise.all([400, 600].map(function (w) { return document.fonts.load(font(w, 40), 'Aąęłóśźż²'); })).catch(function () {}) : null;
+      return Promise.all([load(R ? R.plan : $('[data-apt-img]').src), load('img/logo-mytown.png'), fonts]).then(function (r) {
+        var c = document.createElement('canvas'), x = c.getContext('2d'), plan = r[0], logo = r[1];
+        c.width = 1080; c.height = 1350;
+        x.fillStyle = '#f3f3f3'; x.fillRect(0, 0, 1080, 1350);
+        x.fillStyle = '#fff'; x.beginPath();
+        if (x.roundRect) x.roundRect(48, 48, 984, 860, 40); else x.rect(48, 48, 984, 860);
+        x.fill();
+        var k = Math.min(872 / plan.width, 748 / plan.height), w = plan.width * k, h = plan.height * k;
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(plan, 540 - w / 2, 478 - h / 2, w, h);
+        var put = function (t, px, py, f, col, al) { x.font = f; x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(t, px, py); };
+        put(name, 60, 1012, font(600, 80), '#161616');
+        put(hotel ? 'Pokój hotelowy' : 'Apartament', 1020, 1012, font(400, 34), '#5a5a5a', 'right');
+        /* dane w rzędzie z równymi odstępami */
+        var many = specs.length > 4, fv = font(600, many ? 34 : 42), fl2 = font(400, many ? 24 : 28), px = 60;
+        var cols = specs.map(function (s) {
+          var v = String(s[0]).replace(/<[^>]+>/g, ''), t = String(s[1]);
+          x.font = fv; var wv = x.measureText(v).width; x.font = fl2;
+          return { v: v, t: t, w: Math.max(wv, x.measureText(t).width) };
+        });
+        var gap = (960 - cols.reduce(function (a, c) { return a + c.w; }, 0)) / (cols.length - 1);
+        cols.forEach(function (c) { put(c.v, px, 1112, fv, '#161616'); put(c.t, px, 1152, fl2, '#5a5a5a'); px += c.w + gap; });
+        x.fillStyle = '#dcdcdc'; x.fillRect(60, 1198, 960, 2);
+        x.drawImage(logo, 60, 1236, 62 * logo.width / logo.height, 62);
+        put('Aleja Piłsudskiego 34, Rzeszów', 1020, 1278, font(400, 28), '#161616', 'right');
+        return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok(b); else no(); }, 'image/png'); });
+      });
+    };
+    var make = function () {
+      if (making) return;
+      making = draw().then(function (b) {
+        blob = b;
+        pic1.src = bSave.href = URL.createObjectURL(b);
+        pic1.alt = tytul + ': ' + specs.map(function (s) { return s[1] + ' ' + String(s[0]).replace(/<[^>]+>/g, ''); }).join(', ');
+        bSave.download = plik;
+        pic1.hidden = bSave.hidden = false;
+        bCopy.hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+        bSave.classList.toggle('share__b--wide', bCopy.hidden && !navigator.share);
+      }).catch(function () { making = null; share.classList.add('is-bare'); });   /* bez obrazka zostaje link */
+    };
+    var said = function (b, t) {
+      var s = b.querySelector('span');
+      if (!b._t) b._t = s.textContent;
+      s.textContent = t; $('[data-share-say]').textContent = t;
+      clearTimeout(b._c); b._c = setTimeout(function () { s.textContent = b._t; $('[data-share-say]').textContent = ''; }, 1800);
+    };
+    shareOpen.addEventListener('click', function () { share.classList.remove('is-bare'); make(); share.showModal(); document.documentElement.classList.add('earn-on'); });
+    share.addEventListener('close', function () { document.documentElement.classList.remove('earn-on'); });
+    share.addEventListener('click', function (e) { if (e.target === share || e.target.closest('[data-share-close]')) share.close(); });
+    bSend.addEventListener('click', function () {
+      var o = { title: tytul, text: tytul, url: link };
+      if (blob && navigator.canShare) {
+        /* link w tekście: część aplikacji gubi osobne pole url, gdy dostaje też obrazek */
+        var z = { files: [new File([blob], plik, { type: 'image/png' })], title: tytul, text: tytul + '\n' + link };
+        if (navigator.canShare(z)) o = z;
+      }
+      navigator.share(o).catch(function (e) { if (e.name !== 'AbortError') said(bSend, 'Nie udało się'); });
+    });
+    bLink.addEventListener('click', function () {
+      var p = navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject();
+      p.then(function () { said(bLink, 'Skopiowano'); }, function () { window.prompt('Link do lokalu', link); });
+    });
+    bCopy.addEventListener('click', function () {
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { said(bCopy, 'Skopiowano'); }, function () { said(bCopy, 'Nie udało się'); });
+    });
+    bSave.addEventListener('click', function () { said(bSave, 'Pobrano'); });
   }
 })();
 

@@ -3,7 +3,7 @@
    The camera flies in once when the map comes into view. */
 (function () {
   var el = document.querySelector('[data-map]');
-  if (!el || !window.maplibregl) return;
+  if (!el) return;
   var HOME = [22.00395, 50.04140];            // [lng, lat] Aleja Józefa Piłsudskiego 34
   var SITE = [[22.0036184,50.0414546],[22.0036315,50.0411857],[22.0043459,50.0412048],[22.0043342,50.0413441],
               [22.0041944,50.0413407],[22.0041026,50.0413384],[22.0040918,50.0415077],[22.0040889,50.0415530],
@@ -98,8 +98,17 @@
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { map.resize(); map.easeTo(Object.assign({ duration: 0 }, view(map))); }, 250); });
   }
 
+  /* biblioteka mapy (800 KB) dopiero, gdy ktoś zbliża się do mapy; przelot kamery, gdy mapa jest na ekranie */
+  var czeka, biblioteka = function () {
+    return czeka || (czeka = new Promise(function (ok, nie) {
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'lib/maplibre-gl.css'; document.head.appendChild(c);
+      var s = document.createElement('script'); s.src = 'lib/maplibre-gl.js'; s.onload = ok; s.onerror = nie; document.head.appendChild(s);
+    }));
+  };
+  var rusz = function () { biblioteka().then(start, function () { el.classList.add('is-failed'); }); };
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '0px 0px -20% 0px' });
-    io.observe(el);
-  } else start();
+    var blisko = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { blisko.disconnect(); biblioteka().catch(function () {}); } }, { rootMargin: '1200px 0px' });
+    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); rusz(); } }, { rootMargin: '0px 0px -20% 0px' });
+    blisko.observe(el); io.observe(el);
+  } else rusz();
 })();

@@ -25,11 +25,11 @@
   } else {
     var firstImg = document.querySelector('.hero__media img, .phero__media img');
     var t0 = Date.now();
-    var go = function () { setTimeout(revealPage, Math.max(0, 1300 - (Date.now() - t0))); };
+    var go = function () { setTimeout(revealPage, Math.max(0, 650 - (Date.now() - t0))); };
     if (firstImg && !firstImg.complete) { firstImg.addEventListener('load', go, { once: true }); firstImg.addEventListener('error', go, { once: true }); }
     else go();
   }
-  setTimeout(revealPage, seen ? 900 : 4000);
+  setTimeout(revealPage, seen ? 900 : 2500);
   /* leaving: curtain covers the page, then the browser goes on */
   function samePage(a) { return a.pathname === location.pathname && a.search === location.search; }
   document.addEventListener('click', function (e) {
@@ -208,14 +208,28 @@
       /* every filled field with its label, message last */
       var lines = [];
       Array.prototype.forEach.call(form.elements, function (el) {
-        if (!el.name || el.type === 'checkbox' || el.type === 'submit' || el.name === 'wiadomosc' || !el.value.trim()) return;
+        if (!el.name || el.name === 'strona_www' || el.type === 'checkbox' || el.type === 'submit' || el.name === 'wiadomosc' || !el.value.trim()) return;
         var lab = form.querySelector('label[for="' + el.id + '"]');
         lines.push((lab ? lab.textContent : el.name) + ': ' + el.value.trim());
       });
       var bodyTxt = lines.join('\n') + (v('wiadomosc') ? '\n\n' + v('wiadomosc') : '');
       var subject = form.getAttribute('data-subject') || ('Zapytanie MY-TOWN' + (v('lokal') ? ' – lokal ' + v('lokal') : ''));
-      window.location.href = 'mailto:' + form.getAttribute('data-mailto') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(bodyTxt);
-      status.textContent = 'Otwieramy Twój program pocztowy z gotową wiadomością.';
+      var poczta = function () { window.location.href = 'mailto:' + form.getAttribute('data-mailto') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(bodyTxt);
+        status.textContent = 'Otwieramy Twój program pocztowy z gotową wiadomością.'; };
+      /* zapytanie trafia prosto do panelu sprzedaży; bez panelu (albo gdy nie odpowiada) otwieramy e-mail */
+      var panel = document.documentElement.getAttribute('data-panel') || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8800' : '');
+      if (!panel || !window.fetch) { poczta(); return; }
+      var btn = form.querySelector('[type="submit"]'), inne = lines.filter(function (l) { return !/^(Imię|E-mail|Telefon|Lokal)/.test(l); }).join('\n');
+      btn.disabled = true; status.textContent = 'Wysyłamy…';
+      var stop = window.AbortController ? new AbortController() : null; if (stop) setTimeout(function () { stop.abort(); }, 10000);
+      fetch(panel + '/publiczne/zapytanie', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: stop ? stop.signal : undefined, body: JSON.stringify({
+        imie: v('imie'), email: v('email'), telefon: v('telefon'), lokal: v('lokal'), temat: form.getAttribute('data-subject') || '', wiadomosc: [inne, v('wiadomosc')].filter(Boolean).join('\n\n'),
+        zgoda: consent.closest('.consent').textContent.trim(), strona_www: v('strona_www') }) })
+        .then(function (r) { return r.json().then(function (d) { return { kod: r.status, d: d }; }); })
+        .then(function (r) {
+          btn.disabled = false;
+          if (r.d.ok) { form.reset(); status.textContent = 'Dziękujemy. Odezwiemy się w sprawie Twojego zapytania.'; } else if (r.kod < 500) status.textContent = r.d.blad; else poczta();
+        }).catch(function () { btn.disabled = false; poczta(); });
     });
   }
 })();

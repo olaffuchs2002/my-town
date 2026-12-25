@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://olaffuchs2002.github.io/my-town/sitemap.xml

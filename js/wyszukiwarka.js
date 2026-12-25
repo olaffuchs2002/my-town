@@ -50,12 +50,13 @@
     return {
       min: function () { return values[+lo.value]; },
       max: function () { return values[+hi.value]; },
+      full: function () { return +lo.value === 0 && +hi.value === last; },
       reset: function () { lo.value = 0; hi.value = last; paint(); }
     };
   }
 
   var rM2 = setupRange('m2', uniqSorted(DANE.map(function (d) { return Math.floor(d.m2); }).concat([Math.ceil(Math.max.apply(null, DANE.map(function (d) { return d.m2; })))])), function (v) { return zl.format(v) + ' m²'; });
-  var rCena = setupRange('cena', uniqSorted(DANE.map(function (d) { return Math.round(d.cena / 10000) * 10000; })), cenaKr);
+  var rCena = setupRange('cena', uniqSorted(DANE.filter(function (d) { return d.cena; }).map(function (d) { return Math.round(d.cena / 10000) * 10000; })), cenaKr);
 
   function val(name) {
     var el = form.elements[name];
@@ -72,12 +73,12 @@
       if (pokoje) { if (pokoje === '4') { if (d.pokoje < 4) return false; } else if (d.pokoje !== +pokoje) return false; }
       if (wieza && d.wieza !== wieza) return false;
       if (d.m2 < m2min || d.m2 > m2max) return false;
-      if (d.cena < cmin || d.cena > cmax) return false;
+      if (d.cena ? (d.cena < cmin || d.cena > cmax) : !rCena.full()) return false;   /* bez ceny: widoczne, dopóki nikt nie zawęża ceny */
       return true;
     });
     var s = sort.split('-'), k = s[0], dir = s[1] === 'desc' ? -1 : 1;
     var key = k === 'cena' ? 'cena' : k === 'm2' ? 'm2' : 'pietro';
-    res.sort(function (a, b) { return (a[key] - b[key]) * dir || a.id.localeCompare(b.id); });
+    res.sort(function (a, b) { if (key === 'cena' && !a.cena !== !b.cena) return a.cena ? -1 : 1; return ((a[key] || 0) - (b[key] || 0)) * dir || a.id.localeCompare(b.id, 'pl', { numeric: true }); });
     return res;
   }
 
@@ -94,14 +95,15 @@
     var label = d.wieza + ' ' + String(d.nr).padStart(3, '0');
     var st = STATUS[d.status] || STATUS['dostępne'];
     var assumed = d.cenaSzac ? ' data-assumed' : '';
-    return '<a class="apt-card" href="apartament.html?lokal=' + d.id + '" aria-label="Apartament ' + label + ', ' + m2f.format(d.m2) + ' m², ' + st[1] + '">' +
+    var hotel = d.typ === 'hotel', area = d.m2Szac ? 'ok. ' + Math.round(d.m2) + ' m²' : m2f.format(d.m2) + ' m²';
+    return '<a class="apt-card" href="apartament.html?lokal=' + d.id + '" aria-label="' + (hotel ? 'Pokój hotelowy ' : 'Apartament ') + label + ', ' + area + ', ' + st[1] + '">' +
       '<span class="apt-card__top"><span class="apt-card__no">' + label + '</span><span class="badge badge--' + st[0] + '">' + st[1] + '</span></span>' +
       '<span class="apt-card__plan">' + thumb(d) + '</span>' +
-      '<span class="apt-card__m2">' + m2f.format(d.m2) + ' m²</span>' +
+      '<span class="apt-card__m2">' + area + '</span>' +
       /* one line, each fact once: rooms · floor · outdoor space */
-      '<span class="apt-card__meta">' + [d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi'), 'piętro ' + (d.poziomy || d.pietro)]
+      '<span class="apt-card__meta">' + [hotel ? 'pokój hotelowy' : d.pokoje + ' ' + plural(d.pokoje, 'pokój', 'pokoje', 'pokoi'), 'piętro ' + (d.poziomy || d.pietro)]
         .concat(d.uwagi ? [d.uwagi.replace(/ (\d+),\d+ m²/g, ' $1 m²')] : []).map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>' +
-      '<span class="apt-card__foot"><span class="apt-card__price"' + assumed + '>' + zl.format(d.cena) + ' zł</span>' +
+      '<span class="apt-card__foot"><span class="apt-card__price"' + assumed + '>' + (d.cena ? zl.format(d.cena) + ' zł' : 'Zapytaj o cenę') + '</span>' +
       '<span class="apt-card__go" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span></span>' +
       '</a>';
   }
@@ -120,8 +122,9 @@
     shown = PAGE;
     paint();
     emptyEl.hidden = lastList.length > 0;
+    var ceny = lastList.map(function (d) { return d.cena; }).filter(Boolean);
     countEl.textContent = lastList.length + ' ' + plural(lastList.length, 'lokal', 'lokale', 'lokali') +
-      (lastList.length ? ', od ' + zl.format(Math.min.apply(null, lastList.map(function (d) { return d.cena; }))) + ' zł' : '');
+      (ceny.length ? ', od ' + zl.format(Math.min.apply(null, ceny)) + ' zł' : '');
   }
   if (moreBtn) moreBtn.addEventListener('click', function () { shown += PAGE; paint(); });
 
