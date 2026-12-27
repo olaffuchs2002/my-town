@@ -8,17 +8,14 @@
   var SITE = [[22.0036184,50.0414546],[22.0036315,50.0411857],[22.0043459,50.0412048],[22.0043342,50.0413441],
               [22.0041944,50.0413407],[22.0041026,50.0413384],[22.0040918,50.0415077],[22.0040889,50.0415530],
               [22.0038463,50.0415547],[22.0038493,50.0415101],[22.0038525,50.0414614],[22.0036184,50.0414546]];
-  /* key places; distances given by the client (recording, December 2026). far: outside the opening view, drag the map to see them */
+  /* key places; distances given by the client (recording, December 2026) */
   var PLACES = [
     { name: 'Urząd Wojewódzki', note: '100 m', at: [22.00190, 50.04017] },
     { name: 'Dworzec PKS', note: '100 m', at: [22.00477, 50.04225], down: 14 },
-    { name: 'Dworzec PKP', note: '150 m', at: [22.00606, 50.04299] },
+    { name: 'Dworzec PKP', note: '200 m', at: [22.00606, 50.04299] },
     { name: 'Rynek', note: '350 m', at: [22.00496, 50.03749] },
     { name: 'Galeria Rzeszów', note: '350 m', at: [21.99816, 50.04236] },
-    { name: 'Urząd Marszałkowski', note: '450 m', at: [21.99769, 50.04088] },
-    { name: 'Hala Podpromie', note: '900 m', at: [22.00114, 50.02937], far: true },
-    { name: 'Bulwary nad Wisłokiem', note: '1200 m', at: [22.00551, 50.03064], far: true },
-    { name: 'Millenium Hall', note: '1500 m', at: [22.01447, 50.02732], far: true }
+    { name: 'Urząd Marszałkowski', note: '450 m', at: [21.99769, 50.04088] }
   ];
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -26,7 +23,7 @@
   /* camera that holds MY-TOWN and every place, labels included (they hang to the right of their dot) */
   function view(map) {
     var w = wide(), bounds = new maplibregl.LngLatBounds(HOME, HOME);
-    PLACES.forEach(function (p) { if (!p.far) bounds.extend(p.at); });
+    PLACES.forEach(function (p) { bounds.extend(p.at); });
     var pad = w ? { left: Math.min(440, el.clientWidth * 0.32) + 30, top: 70, right: 190, bottom: 50 } : { top: 70, left: 30, right: 40, bottom: 30 };
     var cam = map.cameraForBounds(bounds, { padding: pad, bearing: -18, pitch: 45, maxZoom: 16.2 });
     return Object.assign({ pitch: 45, bearing: -18 }, cam);
