@@ -8,11 +8,10 @@
   var hasGsap = !!(window.gsap && window.ScrollTrigger);
   if (hasGsap) { gsap.registerPlugin(ScrollTrigger); root.classList.add('gsap'); }
 
-  /* ---------------- preloader (first visit in a session) and page curtain ---------------- */
+  /* ---------------- preloader (arriving from outside; layout.html checks the referrer, nothing is stored) and page curtain ---------------- */
   var loader = document.querySelector('[data-loader]');
   var curtain = document.querySelector('[data-curtain]');
   var seen = root.classList.contains('seen');
-  try { sessionStorage.setItem('mt-seen', '1'); } catch (e) {}
   function revealPage() {
     if (root.classList.contains('is-loaded')) return;
     root.classList.add('is-loaded');
@@ -234,11 +233,10 @@
   }
 })();
 
-/* contact form: ?temat=rabat or ?temat=lokal pre-fills the message */
+/* contact form: ?temat=lokal pre-fills the message */
 (function () {
   var msg = document.getElementById('f-msg'), t = new URLSearchParams(location.search).get('temat');
   var TEXT = {
-    rabat: 'Proszę o informacje o rabacie do 8% dla pierwszych 80 klientów i o dostępnych apartamentach.',
     lokal: 'Jestem zainteresowany/a najmem lokalu usługowego w MY-TOWN. Branża: … Potrzebna powierzchnia: … m².'
   };
   if (msg && TEXT[t] && !msg.value) msg.value = TEXT[t];

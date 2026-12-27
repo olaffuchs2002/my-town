@@ -1,5 +1,5 @@
 /* Home: the location map. MapLibre GL with OpenFreeMap vector tiles (OpenStreetMap data, free for commercial use,
-   no key, no cookies), restyled to the site's light greys, buildings in 3D and MY-TOWN raised as a dark block.
+   no key, no cookies; loads only after consent, js/zgody.js), restyled to the site's light greys, buildings in 3D and MY-TOWN raised as a dark block.
    The camera flies in once when the map comes into view. */
 (function () {
   var el = document.querySelector('[data-map]');
@@ -8,13 +8,17 @@
   var SITE = [[22.0036184,50.0414546],[22.0036315,50.0411857],[22.0043459,50.0412048],[22.0043342,50.0413441],
               [22.0041944,50.0413407],[22.0041026,50.0413384],[22.0040918,50.0415077],[22.0040889,50.0415530],
               [22.0038463,50.0415547],[22.0038493,50.0415101],[22.0038525,50.0414614],[22.0036184,50.0414546]];
-  /* key places, walking distance from the building */
+  /* key places; distances given by the client (recording, December 2026). far: outside the opening view, drag the map to see them */
   var PLACES = [
-    { name: 'Urząd Wojewódzki', note: '250 m', at: [22.00190, 50.04017] },
-    { name: 'Dworzec PKP', note: '300 m', at: [22.00606, 50.04299] },
-    { name: 'Rynek', note: '550 m', at: [22.00496, 50.03749] },
-    { name: 'Galeria Rzeszów', note: '550 m', at: [21.99816, 50.04236] },
-    { name: 'Urząd Marszałkowski', note: '550 m', at: [21.99769, 50.04088] }
+    { name: 'Urząd Wojewódzki', note: '100 m', at: [22.00190, 50.04017] },
+    { name: 'Dworzec PKS', note: '100 m', at: [22.00477, 50.04225], down: 14 },
+    { name: 'Dworzec PKP', note: '150 m', at: [22.00606, 50.04299] },
+    { name: 'Rynek', note: '350 m', at: [22.00496, 50.03749] },
+    { name: 'Galeria Rzeszów', note: '350 m', at: [21.99816, 50.04236] },
+    { name: 'Urząd Marszałkowski', note: '450 m', at: [21.99769, 50.04088] },
+    { name: 'Hala Podpromie', note: '900 m', at: [22.00114, 50.02937], far: true },
+    { name: 'Bulwary nad Wisłokiem', note: '1200 m', at: [22.00551, 50.03064], far: true },
+    { name: 'Millenium Hall', note: '1500 m', at: [22.01447, 50.02732], far: true }
   ];
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -22,7 +26,7 @@
   /* camera that holds MY-TOWN and every place, labels included (they hang to the right of their dot) */
   function view(map) {
     var w = wide(), bounds = new maplibregl.LngLatBounds(HOME, HOME);
-    PLACES.forEach(function (p) { bounds.extend(p.at); });
+    PLACES.forEach(function (p) { if (!p.far) bounds.extend(p.at); });
     var pad = w ? { left: Math.min(440, el.clientWidth * 0.32) + 30, top: 70, right: 190, bottom: 50 } : { top: 70, left: 30, right: 40, bottom: 30 };
     var cam = map.cameraForBounds(bounds, { padding: pad, bearing: -18, pitch: 45, maxZoom: 16.2 });
     return Object.assign({ pitch: 45, bearing: -18 }, cam);
@@ -34,8 +38,9 @@
   legend.innerHTML = PLACES.map(function (p, n) { return '<li><i>' + (n + 1) + '</i><span>' + p.name + '</span><b>' + p.note + '</b></li>'; }).join('');
   (el.closest('.gmap__frame') || el).insertAdjacentElement('afterend', legend);
 
+  var map = null;
   function start() {
-    var map;
+    if (map || !zgoda()) return;
     try {
       map = new maplibregl.Map({
         container: el, style: 'https://tiles.openfreemap.org/styles/positron',
@@ -85,7 +90,7 @@
 
       PLACES.forEach(function (p, n) {
         var d = document.createElement('div'); d.className = 'mt-poi';
-        d.innerHTML = '<i>' + (n + 1) + '</i><span><b>' + p.name + '</b><em>' + p.note + '</em></span>';
+        d.innerHTML = '<i>' + (n + 1) + '</i><span' + (p.down ? ' style="transform:translateY(' + p.down + 'px)"' : '') + '><b>' + p.name + '</b><em>' + p.note + '</em></span>';
         new maplibregl.Marker({ element: d, anchor: 'left', offset: [-6, 0] }).setLngLat(p.at).addTo(map);
       });
       var pin = document.createElement('div'); pin.className = 'mt-pin';
@@ -95,7 +100,7 @@
       var v = view(map);
       if (reduce) map.jumpTo(v); else map.flyTo(Object.assign({ duration: 3600, curve: 1.2, essential: true }, v));
     });
-    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { map.resize(); map.easeTo(Object.assign({ duration: 0 }, view(map))); }, 250); });
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (!map) return; map.resize(); map.easeTo(Object.assign({ duration: 0 }, view(map))); }, 250); });
   }
 
   /* biblioteka mapy (800 KB) dopiero, gdy ktoś zbliża się do mapy; przelot kamery, gdy mapa jest na ekranie */
@@ -106,9 +111,27 @@
     }));
   };
   var rusz = function () { biblioteka().then(start, function () { el.classList.add('is-failed'); }); };
-  if ('IntersectionObserver' in window) {
-    var blisko = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { blisko.disconnect(); biblioteka().catch(function () {}); } }, { rootMargin: '1200px 0px' });
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); rusz(); } }, { rootMargin: '0px 0px -20% 0px' });
+  var io = null, blisko = null;
+  function pilnuj() {
+    if (map || io) return;
+    if (!('IntersectionObserver' in window)) { rusz(); return; }
+    blisko = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { blisko.disconnect(); biblioteka().catch(function () {}); } }, { rootMargin: '1200px 0px' });
+    io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); rusz(); } }, { rootMargin: '0px 0px -20% 0px' });
     blisko.observe(el); io.observe(el);
-  } else rusz();
+  }
+  /* bez zgody w miejscu mapy jest przycisk; wycofanie zgody zdejmuje mapę */
+  function zgoda() { return !window.mtZgoda || window.mtZgoda.ma('mapa'); }
+  function ustaw() {
+    var p = el.querySelector('.gmap__zgoda');
+    if (zgoda()) { if (p) p.remove(); pilnuj(); return; }
+    if (io) { io.disconnect(); blisko.disconnect(); io = null; }
+    if (map) { map.remove(); map = null; }
+    if (p) return;
+    p = document.createElement('div'); p.className = 'gmap__zgoda light';
+    p.innerHTML = '<button class="btn btn--solid" type="button">Pokaż mapę</button><p>Mapa wczyta się z OpenFreeMap. <a href="polityka-prywatnosci.html#cookies">Szczegóły</a></p>';
+    p.querySelector('button').addEventListener('click', function () { window.mtZgoda.daj('mapa'); rusz(); });
+    el.appendChild(p);
+  }
+  document.addEventListener('mt-zgoda', ustaw);
+  ustaw();
 })();
