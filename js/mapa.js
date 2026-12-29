@@ -24,9 +24,9 @@
   function view(map) {
     var w = wide(), bounds = new maplibregl.LngLatBounds(HOME, HOME);
     PLACES.forEach(function (p) { bounds.extend(p.at); });
-    var pad = w ? { left: Math.min(440, el.clientWidth * 0.32) + 30, top: 70, right: 190, bottom: 50 } : { top: 70, left: 30, right: 40, bottom: 30 };
-    var cam = map.cameraForBounds(bounds, { padding: pad, bearing: -18, pitch: 45, maxZoom: 16.2 });
-    return Object.assign({ pitch: 45, bearing: -18 }, cam);
+    var pad = w ? { left: Math.min(360, el.clientWidth * 0.26) + 30, top: 70, right: 190, bottom: 50 } : { top: 70, left: 30, right: 40, bottom: 30 };
+    var cam = map.cameraForBounds(bounds, { padding: pad, bearing: -18, pitch: 32, maxZoom: 16.2 });
+    return Object.assign({ pitch: 32, bearing: -18 }, cam);
   }
 
 
@@ -67,18 +67,19 @@
       set('highway_major_casing', 'line-color', '#dcdfe2');
       ['railway', 'railway_transit', 'railway_service'].forEach(function (id) { set(id, 'line-color', '#c9cdd1'); });
       map.getStyle().layers.forEach(function (l) {
-        if (l.type === 'symbol') { set(l.id, 'text-color', '#707478'); set(l.id, 'text-halo-color', '#ffffff'); set(l.id, 'text-halo-width', 1.4); }
+        if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none');   // only our own places are named
       });
+      if (map.setLight) map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.12 });   // soft: no dark walls
       if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', 'none');
       var firstLabel = (map.getStyle().layers.find(function (l) { return l.type === 'symbol'; }) || {}).id;
 
       // the city in 3D
       map.addLayer({ id: 'mt-buildings', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
         paint: {
-          'fill-extrusion-color': '#eceef1',
+          'fill-extrusion-color': '#e9ebee',
           'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 9],
           'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-          'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true
+          'fill-extrusion-opacity': 0.75, 'fill-extrusion-vertical-gradient': false
         } }, firstLabel);
       // MY-TOWN: the plot raised to the towers' 55 m
       map.addSource('mt-site', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [SITE] } } });
@@ -87,7 +88,7 @@
 
       PLACES.forEach(function (p, n) {
         var d = document.createElement('div'); d.className = 'mt-poi';
-        d.innerHTML = '<i>' + (n + 1) + '</i><span' + (p.down ? ' style="transform:translateY(' + p.down + 'px)"' : '') + '><b>' + p.name + '</b><em>' + p.note + '</em></span>';
+        d.innerHTML = '<i>' + (n + 1) + '</i><span' + (p.down ? ' style="transform:translateY(' + p.down + 'px)"' : '') + '>' + p.name + '</span>';
         new maplibregl.Marker({ element: d, anchor: 'left', offset: [-6, 0] }).setLngLat(p.at).addTo(map);
       });
       var pin = document.createElement('div'); pin.className = 'mt-pin';
@@ -125,7 +126,10 @@
     if (map) { map.remove(); map = null; }
     if (p) return;
     p = document.createElement('div'); p.className = 'gmap__zgoda light';
-    p.innerHTML = '<button class="btn btn--solid" type="button">Pokaż mapę</button><p>Mapa wczyta się z OpenFreeMap. <a href="polityka-prywatnosci.html#cookies">Szczegóły</a></p>';
+    /* gotowy obraz tej samej mapy z naszego serwera; żywa mapa dopiero po kliknięciu */
+    p.innerHTML = '<picture><source media="(max-width: 640px)" srcset="img/mapa-telefon.webp"><source media="(max-width: 999px)" srcset="img/mapa-srednia.webp"><img src="img/mapa-szeroka.webp" alt="Mapa okolicy MY-TOWN: urzędy, dworce, Galeria Rzeszów i Rynek" loading="lazy"></picture>'
+      + '<div class="gmap__wlacz"><button class="btn btn--solid" type="button">Włącz mapę</button><p>Wczyta się z OpenFreeMap. <a href="polityka-prywatnosci.html#cookies">Szczegóły</a></p></div>'
+      + '<small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, OpenMapTiles</small>';
     p.querySelector('button').addEventListener('click', function () { window.mtZgoda.daj('mapa'); rusz(); });
     el.appendChild(p);
   }

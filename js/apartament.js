@@ -132,19 +132,32 @@
     var tabs = [].slice.call(stage.querySelectorAll('[data-stage-tab]'));
     var has = { plan: !!R, tour: !!SPACER[d.id], tower: true };
     var tourLoaded = false;
+    /* spacer z osobnej paczki (folder spacery/): same panoramy 360°, z linkiem do nowej karty */
+    var pano = /^spacery\//.test(SPACER[d.id] || ''), zoom = $('[data-stage-zoom]'), zoomPlan = zoom.getAttribute('href');
+    if (pano) { var tb = stage.querySelector('[data-stage-tab="tour"]'); tb.lastChild.textContent = 'Spacer 360°'; }
     var show = function (k) {
       if (!has[k]) return;
       tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-stage-tab') === k)); });
       [].forEach.call(stage.querySelectorAll('[data-stage-pane]'), function (p) { p.hidden = p.getAttribute('data-stage-pane') !== k; });
-      $('[data-stage-zoom]').hidden = k !== 'plan';
+      zoom.hidden = !(k === 'plan' || (k === 'tour' && pano));
+      if (pano) {
+        zoom.setAttribute('href', k === 'tour' ? SPACER[d.id] : zoomPlan);
+        zoom.setAttribute('aria-label', k === 'tour' ? 'Otwórz spacer w nowej karcie' : 'Powiększ');
+        zoom.querySelector('span').textContent = k === 'tour' ? 'Nowa karta' : 'Powiększ';
+      }
       stage.setAttribute('data-view', k);
       if (k === 'tour' && !tourLoaded) {
         tourLoaded = true;
         var fr = document.createElement('iframe');
         fr.src = SPACER[d.id];
-        fr.title = 'Apartament ' + name + ' w 3D: spacer 360° od salonu, model i rzut';
+        fr.title = (hotel ? 'Pokój ' : 'Apartament ') + name + (pano ? ': spacer 360°' : ' w 3D: spacer 360° od salonu, model i rzut');
         fr.setAttribute('allowfullscreen', ''); fr.setAttribute('allow', 'fullscreen');
         $('[data-tour-frame]').appendChild(fr);
+        if (hotel) {
+          var nota = document.createElement('p');
+          nota.className = 'stage__note'; nota.textContent = 'Wizualizacja koncepcyjna, ok. ' + String(d.m2).replace('.', ',') + ' m²';
+          $('[data-tour-frame]').appendChild(nota);
+        }
       }
       if (k === 'tower') window.dispatchEvent(new Event('resize'));
     };

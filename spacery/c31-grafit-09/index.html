@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Town · C.31 | Grafit 09 · Zachód · 5K · 360°</title>
+<link rel="stylesheet" href="./spacer.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="app">
+<header>
+<div class="row" id="brand"><div class="word">My Town</div><div class="brandtext"><div class="eyebrow">C.31</div><div class="small">38,71 m² · Rzeszów</div></div></div>
+<nav id="nav" class="row" aria-label="Punkty spaceru">
+<button id="prev" class="round" title="Poprzedni widok" aria-label="Poprzedni widok"></button>
+<button id="rooms" aria-haspopup="dialog"><span id="label"></span><span id="counter"></span></button>
+<button id="next" class="round" title="Następny widok" aria-label="Następny widok"></button>
+</nav>
+<div class="tools row">
+<button class="back" id="all" hidden aria-label="Porównaj style"><span>Porównaj</span></button>
+<button id="photos" title="Galeria detali" aria-label="Galeria detali" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 3 2 4-5 5 5"/></svg><span>Galeria</span></button>
+<button class="round" id="info" aria-label="Opis koncepcji" title="Opis koncepcji"></button>
+<button class="round" id="home" aria-label="Przywróć kadr" title="Przywróć kadr"></button>
+<button class="round" id="screen" aria-label="Pełny ekran" title="Pełny ekran"></button>
+</div></header>
+<main id="stage" aria-label="Panoramy 360 stopni">
+<div id="jumps" hidden></div>
+<div id="zoom" hidden><button class="round" id="arrows" aria-label="Pokaż strzałki" title="Pokaż strzałki" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/><path id="slash" d="M3 3L21 21"/></svg></button><button class="round" id="plus"  aria-label="Przybliż"></button><button class="round" id="minus" aria-label="Oddal"></button></div>
+<div id="failure" hidden></div>
+</main>
+<footer><div class="row" id="hint"></div><button id="pair" hidden>Porównaj dwa style</button><div id="switch" class="row" hidden></div><div class="small" id="credit">Wizualizacja koncepcyjna &nbsp; · &nbsp; C.31</div></footer>
+</div><dialog id="modal"><button class="round" id="close" aria-label="Zamknij"></button><div id="content"></div></dialog>
+<script src="./spacer.js"></script>
+</body></html>
