@@ -115,7 +115,14 @@ function positionMarkers(w,h,t){
   const X=Math.cos(e)*Math.sin(u),Y=Math.sin(e),Z=Math.cos(e)*Math.cos(u);
   const F=cp*Z+sp*Y,x=w/2+X*h/(2*t*F),y=h/2-(cp*Y-sp*Z)*h/(2*t*F);
   el.hidden=F<.05||x<26||x>w-26||y<30||y>h-31||(x>w-90&&y>h-130)||set.some(v=>Math.hypot(v[0]-x,v[1]-y)<46);
+  el.classList.remove('edge','left');
   if(!el.hidden){el.style.left=x+'px';el.style.top=y+'px';set.push([x,y])}
+ }
+ // MY-TOWN: gdy w kadrze nie ma strzałki, najbliższe przejście czeka przy krawędzi
+ if(!set.length&&markers.length){
+  const kat=m=>((m.az-yaw)%360+540)%360-180,m=markers.reduce((a,b)=>Math.abs(kat(b))<Math.abs(kat(a))?b:a),left=kat(m)<0;
+  m.el.hidden=false;m.el.classList.add('edge');m.el.classList.toggle('left',left);
+  m.el.style.left=left?'16px':'calc(100% - 16px)';m.el.style.top='50%';
  }
 }
 function updateJumps(){

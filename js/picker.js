@@ -201,13 +201,13 @@
   function hideTip() { tip.hidden = true; }
   function towerTip(t) {
     var fr = free(units(t));
-    return '<b>Wieża ' + t + '</b><span>' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '</span>' + from(fr) + '<em>Kliknij, aby wybrać piętro</em>';
+    return '<b>Wieża ' + t + '</b><span>' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '</span>' + from(fr);
   }
   function floorTip(t, f) {
     var list = units(t, f), fr = free(list);
-    if (!list.length && upper(t, f).length) { var u = upper(t, f); return '<b>Wieża ' + t + ' · piętro ' + f + '</b><span>Górny poziom ' + u.length + ' ' + plural(u.length, 'apartamentu', 'apartamentów', 'apartamentów') + ' ' + u[0].poziomy + '</span><em>Kliknij, aby zobaczyć lokale</em>'; }
+    if (!list.length && upper(t, f).length) { var u = upper(t, f); return '<b>Wieża ' + t + ' · piętro ' + f + '</b><span>Górny poziom ' + u.length + ' ' + plural(u.length, 'apartamentu', 'apartamentów', 'apartamentów') + ' ' + u[0].poziomy + '</span>'; }
     if (!list.length) return '<b>Piętro ' + f + '</b><span>Brak lokali w sprzedaży</span>';
-    return '<b>Wieża ' + t + ' · piętro ' + f + '</b><span>' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '</span>' + from(fr) + '<em>Kliknij, aby zobaczyć lokale</em>';
+    return '<b>Wieża ' + t + ' · piętro ' + f + '</b><span>' + fr.length + ' ' + plural(fr.length, 'wolny lokal', 'wolne lokale', 'wolnych lokali') + '</span>' + from(fr);
   }
 
   /* ---------------- state ---------------- */
@@ -283,7 +283,7 @@
     }).join('');
     var hasPlan = drawPlan(t, f, list);
     body.innerHTML = '<p class="picker__label"><button type="button" class="picker__up" data-floor-up>← Piętra</button> Wieża ' + t + ' · piętro ' + f + ' · ' + list.length + ' ' + plural(list.length, 'lokal', 'lokale', 'lokali') + '</p>' +
-      (hasPlan ? '<p class="ft-hint">' + (finePointer ? 'Najedź na ' + (hot(t) ? 'pokój' : 'mieszkanie') + ' na rzucie lub na liście' : 'Dotknij ' + (hot(t) ? 'pokoju' : 'mieszkania') + ' na rzucie, aby otworzyć kartę') + '</p>' : '') + '<ul class="picker__units">' + rows + '</ul>';
+      '<ul class="picker__units">' + rows + '</ul>';
   }
 
   /* ---------------- step 3: floor plan with clickable flats (data/pietra.js, tools/rzuty_pieter.py) ---------------- */
@@ -323,7 +323,7 @@
   }
   function unitTip(d) {
     return '<b>' + (d.typ === 'hotel' ? 'Pokój ' : 'Apartament ') + unitLabel(d) + '</b><span>' + (d.typ === 'hotel' ? 'z łazienką' : rooms(d)) + ' · ' + area(d) + '</span>' +
-      '<span>' + price(d) + '</span><em>Kliknij, aby zobaczyć kartę</em>';
+      '<span>' + price(d) + '</span>';
   }
   planSvg.addEventListener('pointermove', function (e) {
     var p = e.target.closest('.pp-flat');

@@ -83,19 +83,19 @@
       if (!a || a.origin !== location.origin || a.pathname !== location.pathname || a.hash.length < 2) return;
       if (/^#wieza-/.test(a.hash)) return;
       var target = document.querySelector(a.hash); if (!target) return;
-      e.preventDefault(); lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+      e.preventDefault(); lenis.scrollTo(target, { offset: -(parseFloat(getComputedStyle(target).scrollMarginTop) || 0), duration: 1.4 });
       history.replaceState(null, '', a.hash);
     });
     /* arriving with a hash (apartamenty.html#wyszukiwarka) */
     if (location.hash && /^#[\w-]+$/.test(location.hash) && !/^#wieza-/.test(location.hash)) {
       var tgt = document.querySelector(location.hash);
-      if (tgt) setTimeout(function () { lenis.scrollTo(tgt, { immediate: true }); }, 60);
+      if (tgt) setTimeout(function () { lenis.scrollTo(tgt, { immediate: true, offset: -(parseFloat(getComputedStyle(tgt).scrollMarginTop) || 0) }); }, 60);
     }
   }
 
   /* ---------------- nav ---------------- */
   var nav = document.querySelector('[data-nav]');
-  function onScroll() { nav.classList.toggle('is-solid', (window.scrollY || 0) > 40); }
+  function onScroll() { nav.classList.toggle('is-solid', (window.scrollY || 0) > (+nav.dataset.prog || 40)); }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   /* mobile menu */
   var toggle = document.querySelector('[data-menu-toggle]');

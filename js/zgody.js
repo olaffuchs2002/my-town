@@ -1,12 +1,12 @@
 /* MY-TOWN: zgody. Bez pytania zapisujemy tylko samą decyzję (localStorage „mt-zgoda”, pytamy znowu po 6 miesiącach).
-   Mapa jest od zewnętrznego dostawcy, więc wczytuje się dopiero po zgodzie (js/mapa.js).
+   Mapy są od zewnętrznych dostawców, więc wczytują się dopiero po zgodzie (js/mapa.js i mapa Google w js/home.js).
    Nowe narzędzie (np. statystyka) = nowy wiersz w OPCJE, nowa WERSJA i start narzędzia po mtZgoda.ma('nazwa'). */
 (function () {
   'use strict';
   /* Cookiebot (numer w _src/ustawienia.json): okno i zapis zgód są po jego stronie, my tylko pytamy o wynik. Mapa = kategoria „preferencje”.
      „Pokaż mapę” to zgoda na tę jedną mapę teraz, więc działa też wtedy, gdy ktoś blokuje Cookiebota. */
   if (document.getElementById('Cookiebot')) {
-    var KAT = { mapa: 'preferences' }, raz = {};
+    var KAT = { mapa: 'preferences', google: 'marketing' }, raz = {};
     var powiedz = function () { document.dispatchEvent(new CustomEvent('mt-zgoda')); };
     window.mtZgoda = {
       ma: function (id) { return !!raz[id] || !!(window.Cookiebot && window.Cookiebot.consent && window.Cookiebot.consent[KAT[id] || id]); },
@@ -21,8 +21,9 @@
     });
     return;
   }
-  var KLUCZ = 'mt-zgoda', WERSJA = 1, WAZNA = 183 * 864e5;
-  var OPCJE = [{ id: 'mapa', nazwa: 'Mapa', opis: 'Wczytuje się z OpenFreeMap. Dostawca poznaje Twój adres IP.' }];
+  var KLUCZ = 'mt-zgoda', WERSJA = 2, WAZNA = 183 * 864e5;
+  var OPCJE = [{ id: 'mapa', nazwa: 'Mapa', opis: 'Wczytuje się z OpenFreeMap. Dostawca poznaje Twój adres IP.' },
+    { id: 'google', nazwa: 'Mapa Google', opis: 'Google poznaje Twój adres IP i zapisuje swoje cookies.' }];
   var stan = null;
   try { var z = JSON.parse(localStorage.getItem(KLUCZ)); if (z && z.w === WERSJA && Date.now() - z.d < WAZNA) stan = z; } catch (e) {}
 
@@ -41,7 +42,7 @@
   var okno = document.createElement('section');
   okno.className = 'zgody'; okno.hidden = true; okno.tabIndex = -1; okno.setAttribute('aria-labelledby', 'zgody-h');
   okno.innerHTML = '<h2 id="zgody-h">Pliki cookies</h2>' +
-    '<p>Zapisujemy tylko Twoją decyzję. Za Twoją zgodą pokażemy też mapę od zewnętrznego dostawcy. <a href="polityka-prywatnosci.html#cookies">Więcej</a></p>' +
+    '<p>Zapisujemy tylko Twoją decyzję. Za Twoją zgodą pokażemy też mapy OpenFreeMap i Google. Google zapisuje przy tym swoje cookies. <a href="polityka-prywatnosci.html#cookies">Więcej</a></p>' +
     '<div class="zgody__opcje" id="zgody-opcje" hidden><div class="zgody__op"><span><b>Niezbędne</b><small>Pamiętają Twoją decyzję.</small></span><em>Zawsze włączone</em></div>' +
     OPCJE.map(function (o) { return '<label class="zgody__op"><span><b>' + o.nazwa + '</b><small>' + o.opis + '</small></span><input type="checkbox" role="switch" name="' + o.id + '"></label>'; }).join('') + '</div>' +
     '<div class="zgody__btns"><button class="btn btn--line" type="button" data-z="nie">Tylko niezbędne</button><button class="btn btn--line" type="button" data-z="tak">Akceptuję</button>' +

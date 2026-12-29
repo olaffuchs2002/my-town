@@ -132,9 +132,24 @@
     var tabs = [].slice.call(stage.querySelectorAll('[data-stage-tab]'));
     var has = { plan: !!R, tour: !!SPACER[d.id], tower: true };
     var tourLoaded = false;
-    /* spacer z osobnej paczki (folder spacery/): same panoramy 360°, z linkiem do nowej karty */
+    /* spacer z osobnej paczki (folder spacery/): sam widok 360°, z przyciskiem pełnego ekranu */
     var pano = /^spacery\//.test(SPACER[d.id] || ''), zoom = $('[data-stage-zoom]'), zoomPlan = zoom.getAttribute('href');
     if (pano) { var tb = stage.querySelector('[data-stage-tab="tour"]'); tb.lastChild.textContent = 'Spacer 360°'; }
+    /* pełny ekran: prawdziwy, a na iPhonie (brak tej funkcji) spacer na całe okno */
+    if (pano) {
+      var box = $('[data-tour-frame]'), zam = document.createElement('button');
+      zam.type = 'button'; zam.className = 'stage__zam'; zam.setAttribute('aria-label', 'Zamknij pełny ekran');
+      zam.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      box.appendChild(zam);
+      var naOkno = function (on) { box.classList.toggle('is-full', on); document.documentElement.classList.toggle('has-full', on); (on ? zam : zoom).focus({ preventScroll: true }); };
+      zoom.addEventListener('click', function (e) {
+        if (stage.getAttribute('data-view') !== 'tour') return;
+        e.preventDefault();
+        if (box.requestFullscreen) box.requestFullscreen().catch(function () { naOkno(true); }); else naOkno(true);
+      });
+      zam.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else naOkno(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('is-full')) naOkno(false); });
+    }
     var show = function (k) {
       if (!has[k]) return;
       tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-stage-tab') === k)); });
@@ -142,8 +157,8 @@
       zoom.hidden = !(k === 'plan' || (k === 'tour' && pano));
       if (pano) {
         zoom.setAttribute('href', k === 'tour' ? SPACER[d.id] : zoomPlan);
-        zoom.setAttribute('aria-label', k === 'tour' ? 'Otwórz spacer w nowej karcie' : 'Powiększ');
-        zoom.querySelector('span').textContent = k === 'tour' ? 'Nowa karta' : 'Powiększ';
+        zoom.setAttribute('aria-label', k === 'tour' ? 'Pełny ekran' : 'Powiększ');
+        zoom.querySelector('span').textContent = k === 'tour' ? 'Pełny ekran' : 'Powiększ';
       }
       stage.setAttribute('data-view', k);
       if (k === 'tour' && !tourLoaded) {
@@ -191,7 +206,7 @@
         c.width = 1080; c.height = 1350;
         x.fillStyle = '#f3f3f3'; x.fillRect(0, 0, 1080, 1350);
         x.fillStyle = '#fff'; x.beginPath();
-        if (x.roundRect) x.roundRect(48, 48, 984, 860, 40); else x.rect(48, 48, 984, 860);
+        x.rect(48, 48, 984, 860);
         x.fill();
         var k = Math.min(872 / plan.width, 748 / plan.height), w = plan.width * k, h = plan.height * k;
         x.imageSmoothingQuality = 'high';

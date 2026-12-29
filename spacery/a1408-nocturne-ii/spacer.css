@@ -185,3 +185,12 @@ dialog p{line-height:1.55;color:#64594c;font-size:14px}
 .scene.loaded[aria-busy=true]::after{display:none}
 #modal.photos #content{position:relative}
 #stage:has(.scene[aria-busy=true]) #jumps{visibility:hidden}
+
+/* MY-TOWN: sam widok 360, bez gornego paska, stopki i ikony oka */
+#app>header,#app>footer,#arrows{display:none!important}
+#app{padding:0}
+body{background:#fff}
+.scene{border-radius:0}
+#zoom{background:#fff}
+#zoom{border-radius:2px}
+#zoom .round,.jump.edge{border-radius:2px}
